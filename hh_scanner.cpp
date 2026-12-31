@@ -62,7 +62,7 @@ namespace files_util {
 
     bool write_to_file(const std::string &report_path, const std::wstring &summary_str, const bool append)
     {
-        std::wofstream final_report;
+        std::ofstream final_report;
         if (append) {
             final_report.open(report_path, std::ios_base::app);
         }
@@ -70,7 +70,7 @@ namespace files_util {
             final_report.open(report_path);
         }
         if (final_report.is_open()) {
-            final_report << summary_str;
+            final_report << hh::util::wstring_to_utf8(summary_str);
             final_report.close();
             return true;
         }
@@ -342,9 +342,9 @@ t_single_scan_status HHScanner::scanNextProcess(DWORD pid, WCHAR* exe_file, HHSc
     }
     if (!hh_args.quiet) {
         const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-        std::wcout << ">> Scanning PID: "
+        std::cout << ">> Scanning PID: "
             << std::setw(PID_FIELD_SIZE) << std::dec << pid
-            << " : " << exe_file;
+            << " : " << hh::util::wstring_to_utf8(exe_file);
 
         if (is_process_wow64) {
             std::cout << " : 32b";
@@ -399,11 +399,11 @@ void HHScanner::summarizeScan(HHScanReport *hh_report, const pesieve::t_results_
 
     if (!this->hh_args.json_output) {
         hh_report->toString(summary_str, rfilter);
-        std::wcout << summary_str.rdbuf();
+        std::cout << hh::util::wstring_to_utf8(summary_str.str()) << std::flush;
     }
     else {
         hh_report->toJSON(summary_str, this->hh_args);
-        std::wcout << summary_str.rdbuf();
+        std::cout << hh::util::wstring_to_utf8(summary_str.str()) << std::flush;
     }
 
     if (hh_args.pesieve_args.out_filter != OUT_NO_DIR) {

@@ -267,7 +267,7 @@ void runHHScan(std::uint32_t pid)
 void printAllProperties(krabs::parser &parser)
 {
     for (krabs::property& prop : parser.properties()) {
-        std::wcout << prop.name() << "\n";
+        std::cout << hh::util::wstring_to_utf8(prop.name()) << "\n";
     }
 }
 
@@ -344,13 +344,13 @@ bool ETWstart(ETWProfile& settings)
                 if (!isDelayedLoad(pid)) {
 #ifdef _DEBUG
                     const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-                    std::wcout << " LOADING " <<  std::dec << pid << " : " << time(NULL) << " : IMAGE:" << filename << std::endl;
+                    std::cout << " LOADING " <<  std::dec << pid << " : " << time(NULL) << " : IMAGE:" << hh::util::wstring_to_utf8(filename) << std::endl;
 #endif
                     return;
                 }
                 if (!g_hh_args.quiet) {
                     const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-                    std::wcout << std::dec << pid << " : " << time(NULL) << " : IMAGE:" << filename << std::endl;
+                    std::cout << std::dec << pid << " : " << time(NULL) << " : IMAGE:" << hh::util::wstring_to_utf8(filename) << std::endl;
                 }
                 runHHScan(pid);
             }
@@ -368,12 +368,12 @@ bool ETWstart(ETWProfile& settings)
 
             if (!g_hh_args.quiet) {
                 const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-                std::wcout << std::dec << pid << " : " << schema.task_name() << " : " << schema.opcode_name();
+                std::cout << std::dec << pid << " : " << hh::util::wstring_to_utf8(schema.task_name()) << " : " << hh::util::wstring_to_utf8(schema.opcode_name());
                 if (!daddr.is_ipv6) {
                     long ipv4 = daddr.v4;
                     std::cout << " -> " << ipv4FromDword(ipv4);
                 }
-                std::wcout <<"\n";
+                std::cout << "\n";
             }
             runHHScan(pid);
         });
@@ -389,7 +389,7 @@ bool ETWstart(ETWProfile& settings)
 
                 if (!g_hh_args.quiet) {
                     const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-                    std::wcout << std::dec << pid << " : " << schema.task_name() << " : " << schema.opcode_name() << "\n";
+                    std::cout << std::dec << pid << " : " << hh::util::wstring_to_utf8(schema.task_name()) << " : " << hh::util::wstring_to_utf8(schema.opcode_name()) << "\n";
                 }
                 runHHScan(pid);
             }

@@ -54,7 +54,7 @@ std::string hh::util::wstring_to_utf8(const std::wstring& wstr)
 
     if (size == 0) {
         //throw std::runtime_error("WideCharToMultiByte failed");
-        std::wcerr << "WideCharToMultiByte failed for: " << wstr << std::endl;
+        std::cerr << "WideCharToMultiByte failed. Error: " << GetLastError() << std::endl;
         return {};
     }
         
@@ -73,7 +73,7 @@ std::string hh::util::wstring_to_utf8(const std::wstring& wstr)
 
     if (converted == 0) {
         //throw std::runtime_error("WideCharToMultiByte failed");
-        std::wcerr << "WideCharToMultiByte failed for: " << wstr << std::endl;
+        std::cerr << "WideCharToMultiByte failed. Error: " << GetLastError() << std::endl;
         return {};
     }
     return result;
