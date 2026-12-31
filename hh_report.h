@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <pe_sieve_api.h>
 #include <map>
+#include <memory>
 #include <vector>
 
 #include "hh_params.h"
@@ -97,6 +98,8 @@ protected:
 
     std::map<DWORD, pesieve::t_report> pidToReport;
     std::map<DWORD, std::wstring> pidToName;
+    // Retain a synchronization handle only for pending post-scan actions.
+    std::map<DWORD, std::shared_ptr<void>> actionTargets;
     std::vector<DWORD> suspicious;
     std::vector<DWORD> failed;
     friend class HHScanner;

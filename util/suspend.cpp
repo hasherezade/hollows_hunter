@@ -4,12 +4,10 @@
 
 #include "ntddk.h"
 
-bool suspend_process(DWORD processId)
+bool suspend_process(HANDLE processHandle)
 {
     HMODULE hNtdll = GetModuleHandleA("ntdll");
     if (!hNtdll) return false;
-
-    HANDLE processHandle = OpenProcess(PROCESS_ALL_ACCESS, FALSE, processId);
 
     typedef LONG(NTAPI *NtSuspendProcess)(IN HANDLE ProcessHandle);
 
@@ -19,7 +17,6 @@ bool suspend_process(DWORD processId)
         return false;
     }
     LONG res = pfnNtSuspendProcess(processHandle);
-    CloseHandle(processHandle);
     if (res == S_OK) {
         return true;
     }

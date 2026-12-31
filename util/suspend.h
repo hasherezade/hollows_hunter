@@ -3,7 +3,7 @@
 
 #define INVALID_PID (-1)
 
-bool suspend_process(DWORD processId);
+bool suspend_process(HANDLE processHandle);
 
 bool resume_process(DWORD processId);
 

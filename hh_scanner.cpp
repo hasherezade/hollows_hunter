@@ -346,7 +346,20 @@ t_single_scan_status HHScanner::scanNextProcess(DWORD pid, WCHAR* exe_file, HHSc
     pesieve::t_params &pesieve_args = this->hh_args.pesieve_args;
     pesieve_args.pid = pid;
 
+    std::shared_ptr<void> original;
+    if (hh_args.suspend_suspicious || hh_args.kill_suspicious) {
+        original = process_util::watch_target(pid, exe_file);
+    }
     pesieve::t_report report = PESieve_scan(&pesieve_args);
+    if (report.suspicious && (hh_args.suspend_suspicious || hh_args.kill_suspicious)) {
+        if (original && report.pid == pid && report.errors != pesieve::ERROR_SCAN_FAILURE
+            && WaitForSingleObject(original.get(), 0) == WAIT_TIMEOUT) {
+            my_report.actionTargets.emplace(pid, original);
+        }
+        else {
+            std::cerr << "Skipping action for unverified PID " << pid << std::endl;
+        }
+    }
     my_report.appendReport(report, exe_file);
 
     printSingleReport(report);
@@ -414,9 +427,9 @@ void HHScanner::summarizeScan(HHScanReport *hh_report, const pesieve::t_results_
         writeToLog(hh_report);
     }
     if (hh_args.suspend_suspicious) {
-        process_util::suspend_suspicious(hh_report->suspicious);
+        process_util::suspend_suspicious(hh_report->actionTargets);
     }
     if (hh_args.kill_suspicious) {
-       process_util::kill_suspicious(hh_report->suspicious);
+       process_util::kill_suspicious(hh_report->actionTargets);
     }
 }

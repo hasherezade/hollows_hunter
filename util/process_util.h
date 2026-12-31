@@ -3,6 +3,10 @@
 #include <windows.h>
 #include <psapi.h>
 #include <iostream>
+#include <map>
+#include <memory>
+#include <vector>
+#include <cwchar>
 #include "suspend.h"
 
 namespace process_util {
@@ -60,36 +64,62 @@ namespace process_util {
         return true;
     }
 
-    inline size_t suspend_suspicious(std::vector<DWORD>& suspicious_pids)
+    typedef std::map<DWORD, std::shared_ptr<void>> ActionTargets;
+
+    inline std::shared_ptr<void> watch_target(DWORD pid, const WCHAR* expectedName)
+    {
+        HANDLE handle = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+        if (!handle) return {};
+        std::shared_ptr<void> original(handle, CloseHandle);
+        std::vector<WCHAR> path(32768);
+        DWORD len = static_cast<DWORD>(path.size());
+        if (!QueryFullProcessImageNameW(handle, 0, path.data(), &len)) return {};
+        const WCHAR* name = wcsrchr(path.data(), L'\\');
+        if (_wcsicmp(name ? name + 1 : path.data(), expectedName) != 0) return {};
+        return original;
+    }
+
+    // Open first, then test the original handle. If the original is still
+    // running, this handle cannot refer to a replacement with the same PID.
+    inline HANDLE verified_target(DWORD pid, HANDLE original, DWORD access)
+    {
+        if (!original) return nullptr;
+        HANDLE target = OpenProcess(access, FALSE, pid);
+        if (target && WaitForSingleObject(original, 0) != WAIT_TIMEOUT) {
+            CloseHandle(target);
+            return nullptr;
+        }
+        return target;
+    }
+
+    inline size_t suspend_suspicious(const ActionTargets& targets)
     {
         size_t done = 0;
-        std::vector<DWORD>::iterator itr;
-        for (itr = suspicious_pids.begin(); itr != suspicious_pids.end(); ++itr) {
-            DWORD pid = *itr;
-            if (!suspend_process(pid)) {
-                std::cerr << "Could not suspend the process. PID = " << pid << std::endl;
+        for (const auto& entry : targets) {
+            HANDLE target = verified_target(entry.first, entry.second.get(), PROCESS_ALL_ACCESS);
+            if (target && suspend_process(target)) {
+                ++done;
             }
+            else {
+                std::cerr << "Could not verify or suspend PID " << entry.first << std::endl;
+            }
+            if (target) CloseHandle(target);
         }
         return done;
     }
 
-    inline size_t kill_suspicious(std::vector<DWORD>& suspicious_pids)
+    inline size_t kill_suspicious(const ActionTargets& targets)
     {
         size_t killed = 0;
-        std::vector<DWORD>::iterator itr;
-        for (itr = suspicious_pids.begin(); itr != suspicious_pids.end(); ++itr) {
-            DWORD pid = *itr;
-            HANDLE hProcess = OpenProcess(PROCESS_TERMINATE, FALSE, pid);
-            if (!hProcess) {
-                continue;
-            }
-            if (TerminateProcess(hProcess, 0)) {
-                killed++;
+        for (const auto& entry : targets) {
+            HANDLE target = verified_target(entry.first, entry.second.get(), PROCESS_TERMINATE);
+            if (target && TerminateProcess(target, 0)) {
+                ++killed;
             }
             else {
-                std::cerr << "Could not terminate the process. PID = " << pid << std::endl;
+                std::cerr << "Could not verify or terminate PID " << entry.first << std::endl;
             }
-            CloseHandle(hProcess);
+            if (target) CloseHandle(target);
         }
         return killed;
     }
