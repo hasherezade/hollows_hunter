@@ -59,7 +59,7 @@ LONGLONG util::process_start_time(IN DWORD pid)
     if (!mod) return INVALID_TIME;
 
     static auto pNtQuerySystemInformation = reinterpret_cast<decltype(&NtQuerySystemInformation)>(GetProcAddress(mod, "NtQuerySystemInformation"));
-    if (!pNtQuerySystemInformation)  return false;
+    if (!pNtQuerySystemInformation) return INVALID_TIME;
 
     util::AutoBuffer bBuf;
 

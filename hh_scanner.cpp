@@ -183,47 +183,40 @@ void HHScanner::printScanRoundStats(size_t found, size_t ignored_count, size_t n
     }
 }
 
-size_t HHScanner::scanProcesses(HHScanReport &my_report)
+void HHScanner::scanProcesses(HHScanReport &my_report)
 {
-    size_t count = 0;
     size_t scanned_count = 0;
     size_t ignored_count = 0;
     size_t filtered_count = 0;
 
     HANDLE hProcessSnapShot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (hProcessSnapShot == INVALID_HANDLE_VALUE) {
-        const DWORD err = GetLastError();
-        const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-        std::cerr << "[-] Could not create modules snapshot. Error: " << std::dec << err << std::endl;
-        return 0;
+        my_report.enumerationError = GetLastError();
+        return;
     }
 
     PROCESSENTRY32 pe32 = { 0 };
     pe32.dwSize = sizeof(PROCESSENTRY32);
 
-    if (!Process32First(hProcessSnapShot, &pe32)) {
-        CloseHandle(hProcessSnapShot);
-        const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-        std::cerr << "[-] Could not enumerate processes. Error: " << GetLastError() << std::endl;
-        return 0;
+    BOOL available = Process32First(hProcessSnapShot, &pe32);
+    while (available) {
+        if (pe32.th32ProcessID != 0) {
+            const t_single_scan_status stat = scanNextProcess(pe32.th32ProcessID, pe32.szExeFile, my_report);
+            if (stat == SSCAN_IGNORED) ignored_count++;
+            if (stat == SSCAN_NOT_MATCH) filtered_count++;
+            if (stat == SSCAN_SUCCESS) scanned_count++;
+            if (stat == SSCAN_ERROR0) my_report.selectionErrors++;
+        }
+        available = Process32Next(hProcessSnapShot, &pe32);
     }
-    do {
-        if (pe32.th32ProcessID == 0) continue;
-
-        // scan callback
-        const t_single_scan_status stat = scanNextProcess(pe32.th32ProcessID, pe32.szExeFile, my_report);
-        if (stat == SSCAN_IGNORED) ignored_count++;
-        if (stat == SSCAN_NOT_MATCH) filtered_count++;
-        if (stat == SSCAN_SUCCESS) scanned_count++;
-        count++;
-
-    } while (Process32Next(hProcessSnapShot, &pe32));
-
+    const DWORD err = GetLastError();
+    if (err != ERROR_NO_MORE_FILES) {
+        my_report.enumerationError = err;
+    }
     //close the handles
     CloseHandle(hProcessSnapShot);
 
     printScanRoundStats(scanned_count, ignored_count, filtered_count);
-    return count;
 }
 
 void HHScanner::printSingleReport(pesieve::t_report& report)
@@ -357,7 +350,7 @@ t_single_scan_status HHScanner::scanNextProcess(DWORD pid, WCHAR* exe_file, HHSc
     my_report.appendReport(report, exe_file);
 
     printSingleReport(report);
-    if (report.scanned > 0) {
+    if (report.errors != pesieve::ERROR_SCAN_FAILURE) {
         return SSCAN_SUCCESS;
     }
     return SSCAN_ERROR1;

@@ -73,9 +73,12 @@ t_pesieve_res deploy_scan()
                 if (report->countReports(pesieve::SHOW_SUSPICIOUS) > 0) {
                     scan_res = PESIEVE_DETECTED;
                 }
+                else if (!g_hh_args.loop_scanning && (report->enumerationFailed() || !report->countTotal())) {
+                    scan_res = PESIEVE_ERROR;
+                }
                 delete report;
             }
-            if (!HHScanner::isScannerCompatibile()) {
+            if (!g_hh_args.quiet && !HHScanner::isScannerCompatibile()) {
                 compatibility_alert();
             }
         } while (g_hh_args.loop_scanning);
@@ -103,12 +106,14 @@ int main(int argc, char *argv[])
     if (g_hh_args.pesieve_args.data == pesieve::PE_DATA_SCAN_INACCESSIBLE || g_hh_args.pesieve_args.data == pesieve::PE_DATA_SCAN_INACCESSIBLE_ONLY) {
         if (!g_hh_args.pesieve_args.make_reflection) {
             g_hh_args.pesieve_args.make_reflection = true;
-            hh::util::print_in_color(RED, "[WARNING] Scanning of inaccessible pages requested: auto-enabled reflection mode!\n");
+            std::cerr << "[WARNING] Scanning of inaccessible pages requested: auto-enabled reflection mode!\n";
         }
     }
 
-    print_version(HH_VERSION_STR);
-    std::cout << std::endl;
+    if (!g_hh_args.quiet) {
+        print_version(HH_VERSION_STR);
+        std::cout << std::endl;
+    }
     if (argc < 2) {
         hh::util::print_in_color(WHITE, "Default scan deployed.");
         std::cout << std::endl;

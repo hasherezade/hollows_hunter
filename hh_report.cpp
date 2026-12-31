@@ -127,6 +127,18 @@ size_t HHScanReport::toJSON(std::wstringstream &stream, const t_hh_params &param
     OUT_PADDED(stream, level, L"{\n");
     level++;
     //summary:
+    if (incomplete() || !countTotal()) {
+        OUT_PADDED(stream, level, L"\"scan_status\" : \"");
+        stream << status() << L"\",\n";
+        if (enumerationFailed()) {
+            OUT_PADDED(stream, level, L"\"enumeration_error\" : ");
+            stream << std::dec << enumerationError << L",\n";
+        }
+        if (selectionErrors) {
+            OUT_PADDED(stream, level, L"\"selection_errors\" : ");
+            stream << std::dec << selectionErrors << L",\n";
+        }
+    }
     const size_t suspicious_count = countReports(pesieve::SHOW_SUSPICIOUS);
     size_t all_count = 0;
     OUT_PADDED(stream, level, L"\"scan_date_time\" : ");
@@ -178,6 +190,12 @@ void HHScanReport::toString(std::wstringstream &stream, const pesieve::t_results
     stream << L"\n";
     const size_t scannedCount = countReports(pesieve::SHOW_SUCCESSFUL_ONLY);
     stream << L"[*] Total scanned: " << std::dec << scannedCount << L"\n";
+    if (incomplete() || !scannedCount) {
+        stream << L"[!] Scan status: " << status();
+        if (enumerationFailed()) stream << L" (error " << enumerationError << L")";
+        if (selectionErrors) stream << L" (selection errors: " << selectionErrors << L")";
+        stream << L"\n";
+    }
     if ((rfilter & pesieve::SHOW_NOT_SUSPICIOUS) && scannedCount > 0) {
         stream << L"[+] List of scanned: \n";
         reportsToString(stream, pesieve::SHOW_SUCCESSFUL_ONLY);

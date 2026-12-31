@@ -18,6 +18,19 @@ public:
     {
     }
 
+    bool enumerationFailed() const { return enumerationError != ERROR_SUCCESS; }
+    bool incomplete() const { return enumerationFailed() || selectionErrors || !failed.empty(); }
+
+    const char* status() const
+    {
+        if (enumerationFailed()) return "enumeration_failed";
+        if (!countTotal()) {
+            if (!failed.empty()) return "scan_failed";
+            return selectionErrors ? "selection_failed" : "no_match";
+        }
+        return incomplete() ? "partial" : "complete";
+    }
+
     bool setEndTick(DWORD end_tick, time_t end_time)
     {
         if (end_tick < this->startTick) {
@@ -77,6 +90,8 @@ protected:
     time_t startTime;
     time_t endTime;
 
+    DWORD enumerationError = ERROR_SUCCESS;
+    size_t selectionErrors = 0;
     DWORD startTick;
     DWORD endTick;
 

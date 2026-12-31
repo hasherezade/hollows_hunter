@@ -35,7 +35,7 @@ public:
 
 protected:
     void printScanRoundStats(size_t found, size_t ignored_count, size_t not_matched_count);
-    size_t scanProcesses(HHScanReport &my_report);
+    void scanProcesses(HHScanReport &my_report);
     void printSingleReport(pesieve::t_report& report);
 
     t_single_scan_status scanNextProcess(DWORD pid, WCHAR* image_buf, HHScanReport &report);
