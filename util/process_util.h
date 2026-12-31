@@ -35,7 +35,9 @@ namespace process_util {
             hProcess = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processID);
             if (!hProcess) return false;
         }
-        return is_wow_64(hProcess);
+        const bool is_wow = is_wow_64(hProcess);
+        CloseHandle(hProcess);
+        return is_wow;
     }
 
 
