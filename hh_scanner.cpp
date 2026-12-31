@@ -293,6 +293,9 @@ bool is_arch_ok(const t_process_type& process_arch, const bool is_process_wow64)
             if (process_arch == PROCESS_64BIT) return true;
         }
     }
+    else if (process_arch == PROCESS_32BIT) {
+        return true; // 32-bit system: all the processes are 32-bit
+    }
 #endif
     return false;
 }
