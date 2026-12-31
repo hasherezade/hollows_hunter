@@ -169,4 +169,10 @@ if(HH_BUILD_TESTING)
 	# 6) test scan code patterns with caching
 	add_test (TestCodeScanNoDump ${CMAKE_INSTALL_PREFIX}/hollows_hunter -json -dir scan_out -cache E -shellc P -ofilter 2)
 	set_tests_properties(TestCodeScanNoDump PROPERTIES PASS_REGULAR_EXPRESSION "\"suspicious_count\" : ")
+
+	# A zero-detection summary is meaningless if no process was scanned.
+	set_tests_properties(
+		TestFalsePositives TestCaching TestIatScan TestHooksScan TestThreadsScan TestCodeScanNoDump
+		PROPERTIES FAIL_REGULAR_EXPRESSION "\"scanned_count\" : 0;\"scan_status\" : \"enumeration_failed\""
+	)
 endif()
