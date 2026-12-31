@@ -7,7 +7,9 @@
 #include <vector>
 #include <map>
 #include <algorithm>
-#include <thread>
+#include <future>
+#include <chrono>
+#include <memory>
 #include <mutex>
 
 #include "util/process_util.h"
@@ -15,111 +17,86 @@
 
 #define EXECUTABLE_FLAGS (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)
 
-// Global var for ETW thread
-
-struct ProceesStat
-{
-    time_t startTime = 0;
-    time_t cooldown = 0;
-    time_t lastScanStart = 0;
-    time_t lastScanEnd = 0;
-    std::thread* thread = nullptr;
-
-    void init()
-    {
-        startTime = 0;
-        cooldown = 0;
-        lastScanStart = lastScanEnd = 0;
-        thread = nullptr;
-    }
-
-    void setProcessStart()
-    {
-        time_t now = 0;
-        time(&now);
-        startTime = now;
-    }
-
-    void resetCooldown()
-    {
-        cooldown = 0;
-    }
-
-    void cleanupThread()
-    {
-        if (thread) {
-#ifdef _DEBUG
-            std::cout << std::dec << "Deleting thread: " << thread->get_id() << std::endl;
-#endif
-            if (thread->joinable()) {
-                thread->join();
-            }
-            delete thread;
-            thread = nullptr;
-        }
-    }
-
-};
-
-// PIDs are not limited to 16 bits, so do not use them as indexes of a fixed-size array
-ProceesStat& getProcStat(std::uint32_t pid)
-{
-    static std::map<std::uint32_t, ProceesStat> procStats;
-    static std::mutex procStatsMutex;
-
-    const std::lock_guard<std::mutex> lock(procStatsMutex);
-    return procStats[pid]; // references to the elements of std::map stay valid after inserting others
-}
-
 time_t g_initTime = 0;
 
-// ETW Handler
-// To filter our events, we want to compare against the
-// event opcode. For kernel traces, you can consult this page
-// https://msdn.microsoft.com/en-us/library/windows/desktop/aa364083(v=vs.85).aspx
-//
-// The documentation specific to the image load provider is here:
-// https://msdn.microsoft.com/en-us/library/windows/desktop/aa364068(v=vs.85).aspx
-
-
-bool isDelayedLoad(std::uint32_t pid)
+// The listener owns all per-PID state. Workers publish their completion
+// time through the future and never access the map.
+class ScanJobs
 {
-    if (!getProcStat(pid).startTime) return true;
+    struct Job {
+        time_t started = 0;
+        time_t allocation = 0;
+        time_t finished = 0;
+        std::future<time_t> worker;
+    };
+    std::map<DWORD, Job> jobs;
+    std::mutex mutex;
+    time_t lastSweep = 0;
 
-    time_t now = 0;
-    time(&now);
-    if (now - getProcStat(pid).startTime > 1) {
-        return true;
-    }
-    return false;
-}
-
-
-bool isCooldown(std::uint32_t pid)
-{
-    if (getProcStat(pid).cooldown)
+    static bool recent(time_t now, time_t stamp)
     {
-        time_t now = 0;
-        time(&now);
+        return stamp && difftime(now, stamp) <= 1;
+    }
 
-        if (now - getProcStat(pid).cooldown > 1)
-            getProcStat(pid).resetCooldown();
-        else {
-            //std::cout << "Skipping scan for: " << pid << "is in cooldown" << std::endl;
-            return false;
+    // Only collect ready workers here. No process-stop events are required.
+    void sweep(time_t now)
+    {
+        if (now == lastSweep) return;
+        lastSweep = now;
+        for (auto it = jobs.begin(); it != jobs.end(); ) {
+            Job& job = it->second;
+            if (job.worker.valid()) {
+                if (job.worker.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+                    ++it;
+                    continue;
+                }
+                job.finished = job.worker.get();
+            }
+            if (!recent(now, job.finished) && !recent(now, job.started) && !recent(now, job.allocation)) {
+                it = jobs.erase(it);
+            }
+            else ++it;
         }
     }
-    return true;
-}
 
-void updateCooldown(std::uint32_t pid)
-{
-    if (getProcStat(pid).cooldown)
+public:
+    ~ScanJobs()
     {
-        time(&getProcStat(pid).cooldown);
+        // The providers have stopped. Drain before main frees the string parameters.
+        for (auto& entry : jobs) {
+            if (entry.second.worker.valid()) entry.second.worker.wait();
+        }
     }
-}
 
+    void reset(DWORD pid)
+    {
+        std::future<time_t> worker;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            auto it = jobs.find(pid);
+            if (it == jobs.end()) return;
+            worker = std::move(it->second.worker);
+            jobs.erase(it);
+        }
+        if (worker.valid()) worker.wait();
+    }
+
+    bool delayedLoad(DWORD pid)
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        auto it = jobs.find(pid);
+        return it == jobs.end() || !recent(time(nullptr), it->second.started);
+    }
+
+    bool allowAllocation(DWORD pid)
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        auto it = jobs.find(pid);
+        return it == jobs.end() || !recent(time(nullptr), it->second.allocation);
+    }
+
+    void scan(DWORD pid, bool starting = false, bool allocation = false);
+};
 
 bool isAllocationExecutable(std::uint32_t pid, LPVOID baseAddress)
 {
@@ -179,7 +156,6 @@ inline std::wstring getProcessName(const DWORD pid)
         return L"";
     }
     std::wstring pName(processName.data());
-    std::transform(pName.begin(), pName.end(), pName.begin(), tolower);
     std::size_t found = pName.find_last_of(L"/\\");
     if (found == std::wstring::npos || found >= pName.length()) {
         return pName;
@@ -202,80 +178,58 @@ bool isWatchedPid(const DWORD pid)
     return false;
 }
 
-bool isWatchedName(const std::string& imgFileName)
-{
-    const std::wstring wImgFileName(imgFileName.begin(), imgFileName.end());
-    const t_single_scan_status res = HHScanner::shouldScanProcess(g_hh_args, g_initTime, 0, wImgFileName.c_str());
-    if (res == SSCAN_READY) {
-        return true;
-    }
-    return false;
-}
-
 // The function we want to execute on the new thread.
-void runHHinNewThread(t_hh_params args)
+static void runHHinNewThread(t_hh_params args)
 {
-    if (!args.pids_list.size()) {
-        return;
-    }
-    long pid = *(args.pids_list.begin());
     HHScanner hhunter(args, g_initTime);
-    HHScanReport* report = hhunter.scan();
+    std::unique_ptr<HHScanReport> report(hhunter.scan());
     if (report)
     {
         // in this mode only suspicious will be reported
         if (!g_hh_args.quiet || report->countReports(pesieve::SHOW_SUSPICIOUS)) {
             const std::lock_guard<std::mutex> lock(g_stdOutMutex);
-            hhunter.summarizeScan(report, pesieve::SHOW_SUSPICIOUS);
+            hhunter.summarizeScan(report.get(), pesieve::SHOW_SUSPICIOUS);
         }
         else {
-            hhunter.writeToLog(report);
+            hhunter.writeToLog(report.get());
         }
-        delete report;
     }
-    time_t now = 0;
-    time(&now);
-    getProcStat(pid).lastScanEnd = now;
 }
 
-
-void runHHScan(std::uint32_t pid)
+void ScanJobs::scan(DWORD pid, bool starting, bool allocation)
 {
-    static std::mutex mutx;
-    const std::lock_guard<std::mutex> lock(mutx);
+    if (!pid || pid == DWORD(-1)) return;
+    if (starting) reset(pid);
+    std::lock_guard<std::mutex> lock(mutex);
+    const time_t now = time(nullptr);
+    sweep(now);
+    Job& job = jobs[pid];
+    if (starting) job.started = now;
+    if (allocation) job.allocation = now;
+    if (job.worker.valid() || recent(now, job.finished)) return;
 
-    time_t now = 0;
-    time(&now);
-
-    bool shouldScan = false;
-    if (getProcStat(pid).lastScanStart == 0 || 
-        (getProcStat(pid).lastScanEnd != 0 && (now - getProcStat(pid).lastScanEnd) > 1)) {
-        shouldScan = true;
+    try {
+        job.worker = std::async(std::launch::async, [pid]() {
+            try {
+                t_hh_params args = g_hh_args;
+                args.pids_list.clear();
+                args.names_list.clear();
+                args.pids_list.insert(pid);
+                runHHinNewThread(args);
+            }
+            catch (const std::exception& e) {
+                std::cerr << "ETW scan failed for PID " << pid << ": " << e.what() << std::endl;
+            }
+            catch (...) {
+                std::cerr << "ETW scan failed for PID " << pid << std::endl;
+            }
+            return time(nullptr);
+        });
     }
-    if (!shouldScan) {
-#ifdef _DEBUG
-        const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-        std::cout << std::dec << pid << " : " << now << ": Skipping the scan...\n";
-#endif
-        return;
+    catch (const std::exception& e) {
+        jobs.erase(pid);
+        std::cerr << "Could not start ETW scan: " << e.what() << std::endl;
     }
-    getProcStat(pid).lastScanStart = now;
-    getProcStat(pid).lastScanEnd = 0;
-
-    t_hh_params args = g_hh_args;
-    // during the current scan use only a single PID
-    args.pids_list.clear();
-    args.names_list.clear();
-    args.pids_list.insert(pid);
-
-    getProcStat(pid).cleanupThread();
-    getProcStat(pid).thread = new std::thread(runHHinNewThread, args);
-#ifdef _DEBUG
-    {
-        const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-        std::cout << std::dec << pid << " : Running a new thread: " << getProcStat(pid).thread->get_id() << std::endl;
-    }
-#endif
 }
 
 void printAllProperties(krabs::parser &parser)
@@ -300,6 +254,7 @@ std::string ipv4FromDword(DWORD ip_dword)
 
 bool ETWstart(ETWProfile& settings)
 {
+    ScanJobs jobs;
     krabs::kernel_trace trace(L"HollowsHunter");
     g_initTime = time(NULL);
 
@@ -310,7 +265,7 @@ bool ETWstart(ETWProfile& settings)
     krabs::kernel::object_manager_provider  objectMgrProvider;
 
     // Process Start Trigger
-    processProvider.add_on_event_callback([](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
+    processProvider.add_on_event_callback([&jobs](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
         {
             const int OPCODE_START = 0x1;
             const int OPCODE_STOP = 0x2;
@@ -318,34 +273,29 @@ bool ETWstart(ETWProfile& settings)
             if (schema.event_opcode() == OPCODE_STOP) {
                 krabs::parser parser(schema);
                 std::uint32_t pid = parser.parse<std::uint32_t>(L"ProcessId");
-                getProcStat(pid).cleanupThread();
+                jobs.reset(pid);
             }
             if (schema.event_opcode() == OPCODE_START)
             {
                 krabs::parser parser(schema);
                 std::uint32_t parentPid = parser.parse<std::uint32_t>(L"ParentId");
 
-                std::string filename = parser.parse<std::string>(L"ImageFileName");
-                if (isWatchedName(filename)) {
-                    std::uint32_t pid = parser.parse<std::uint32_t>(L"ProcessId");
-                    // New process, reset stats
-                    getProcStat(pid).cleanupThread();
-                    getProcStat(pid).init();
-                    getProcStat(pid).setProcessStart();
+                const std::uint32_t pid = parser.parse<std::uint32_t>(L"ProcessId");
+                if (isWatchedPid(pid)) {
                     if (!g_hh_args.quiet) {
                         const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-                        std::cout << std::dec << time(NULL) << " : New Process: " << filename << " (" << pid << ") Parent: " << parentPid << std::endl;
+                        std::cout << std::dec << time(NULL) << " : New Process: " << hh::util::wstring_to_utf8(getProcessName(pid)) << " (" << pid << ") Parent: " << parentPid << std::endl;
                     }
-                    runHHScan(pid);
+                    jobs.scan(pid, true);
                 }
 
                 if (isWatchedPid(parentPid)) {
-                    runHHScan(parentPid);
+                    jobs.scan(parentPid);
                 }
             }
         });
 
-    imageLoadProvider.add_on_event_callback([](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
+    imageLoadProvider.add_on_event_callback([&jobs](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
         {
             krabs::schema schema(record, trace_context.schema_locator);
             //std::wcout << schema.task_name() << " : Opcode : " << schema.opcode_name() << " : " << std::dec << schema.event_opcode() << "\n";
@@ -355,7 +305,7 @@ bool ETWstart(ETWProfile& settings)
                 if (!isWatchedPid(pid)) return;
 
                 std::wstring filename = parser.parse<std::wstring>(L"FileName");
-                if (!isDelayedLoad(pid)) {
+                if (!jobs.delayedLoad(pid)) {
 #ifdef _DEBUG
                     const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
                     std::cout << " LOADING " <<  std::dec << pid << " : " << time(NULL) << " : IMAGE:" << hh::util::wstring_to_utf8(filename) << std::endl;
@@ -366,11 +316,11 @@ bool ETWstart(ETWProfile& settings)
                     const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
                     std::cout << std::dec << pid << " : " << time(NULL) << " : IMAGE:" << hh::util::wstring_to_utf8(filename) << std::endl;
                 }
-                runHHScan(pid);
+                jobs.scan(pid);
             }
         });
 
-    tcpIpProvider.add_on_event_callback([](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
+    tcpIpProvider.add_on_event_callback([&jobs](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
         {
             krabs::schema schema(record, trace_context.schema_locator);
             krabs::parser parser(schema);
@@ -389,10 +339,10 @@ bool ETWstart(ETWProfile& settings)
                 }
                 std::cout << "\n";
             }
-            runHHScan(pid);
+            jobs.scan(pid);
         });
 
-    objectMgrProvider.add_on_event_callback([](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
+    objectMgrProvider.add_on_event_callback([&jobs](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
         {
             krabs::schema schema(record, trace_context.schema_locator);
             if (schema.event_opcode()  == 34) // DuplicateHandle
@@ -405,11 +355,11 @@ bool ETWstart(ETWProfile& settings)
                     const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
                     std::cout << std::dec << pid << " : " << hh::util::wstring_to_utf8(schema.task_name()) << " : " << hh::util::wstring_to_utf8(schema.opcode_name()) << "\n";
                 }
-                runHHScan(pid);
+                jobs.scan(pid);
             }
         });
     // Process VirtualAlloc Trigger
-    virtualAllocProvider.add_on_event_callback([](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
+    virtualAllocProvider.add_on_event_callback([&jobs](const EVENT_RECORD& record, const krabs::trace_context& trace_context)
         {
             krabs::schema schema(record, trace_context.schema_locator);
             if (schema.event_opcode() == 98) // VirtualAlloc
@@ -418,7 +368,7 @@ bool ETWstart(ETWProfile& settings)
                 std::uint32_t targetPid = parser.parse<std::uint32_t>(L"ProcessId");
                 if (!isWatchedPid(targetPid)) return;
 
-                if (!isCooldown(targetPid)) return;
+                if (!jobs.allowAllocation(targetPid)) return;
 
                 bool doScan = false;
                 LPVOID baseAddress = parser.parse<LPVOID>(L"BaseAddress");
@@ -430,8 +380,7 @@ bool ETWstart(ETWProfile& settings)
 
                 if (doScan)
                 {
-                    updateCooldown(targetPid);
-                    runHHScan(targetPid);
+                    jobs.scan(targetPid, false, true);
                 }
             }
         });
