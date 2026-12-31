@@ -7,6 +7,7 @@
 #include <codecvt>
 #include <locale>
 #include <time.h>
+#include <errno.h>
 #include <tlhelp32.h>
 
 #include "util/suspend.h"
@@ -62,6 +63,7 @@ namespace files_util {
 
     bool write_to_file(const std::string &report_path, const std::wstring &summary_str, const bool append)
     {
+        errno = 0;
         std::ofstream final_report;
         if (append) {
             final_report.open(report_path, std::ios_base::app);
@@ -71,9 +73,12 @@ namespace files_util {
         }
         if (final_report.is_open()) {
             final_report << hh::util::wstring_to_utf8(summary_str);
-            final_report.close();
-            return true;
+            final_report.close(); // the pending data is written here
+            if (!final_report.fail()) return true;
         }
+        const bool is_full = (errno == ENOSPC);
+        std::cerr << "[ERROR] Could not save the file: " << report_path
+            << (is_full ? " (no space left on the disk)" : "") << std::endl;
         return false;
     }
 }; // namespace files_util 

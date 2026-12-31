@@ -69,9 +69,16 @@ public:
     ~ScanJobs()
     {
         // The providers have stopped. Drain before main frees the string parameters.
+        drain();
+    }
+
+    // Wait for all the running scans. Call only when no more events can come.
+    void drain()
+    {
         for (auto& entry : jobs) {
             if (entry.second.thread.joinable()) entry.second.thread.join();
         }
+        jobs.clear();
     }
 
     void reset(DWORD pid)
@@ -276,10 +283,40 @@ std::string ipv4FromDword(DWORD ip_dword)
     return oss.str();
 }
 
+const wchar_t ETW_SESSION_NAME[] = L"HollowsHunter";
+
+bool isSessionRunning(const wchar_t* name)
+{
+    struct {
+        EVENT_TRACE_PROPERTIES properties;
+        wchar_t names[2][1024];
+    } info = { 0 };
+    info.properties.Wnode.BufferSize = sizeof(info);
+    info.properties.LoggerNameOffset = offsetof(decltype(info), names);
+    info.properties.LogFileNameOffset = info.properties.LoggerNameOffset + sizeof(info.names[0]);
+    return ControlTraceW(0, name, &info.properties, EVENT_TRACE_CONTROL_QUERY) == ERROR_SUCCESS;
+}
+
+void reportSessionStopped()
+{
+    std::cerr << "[ERROR] The ETW session was stopped from outside of this process. The system is no longer monitored!\n";
+    if (isSessionRunning(ETW_SESSION_NAME)) {
+        std::cerr << "The session was taken over, probably by another instance of HollowsHunter.\n";
+    }
+    // Windows keeps the pending events in a file on the system drive
+    WCHAR sysDir[MAX_PATH] = { 0 };
+    ULARGE_INTEGER available = { 0 };
+    if (GetSystemDirectoryW(sysDir, MAX_PATH) && GetDiskFreeSpaceExW(sysDir, &available, nullptr, nullptr)) {
+        std::cerr << "Free space on the system drive: " << std::dec << (available.QuadPart / (1024 * 1024)) << " MB\n";
+    }
+    std::cerr << "For the reason, check the Event Log: Microsoft-Windows-Kernel-EventTracing/Admin" << std::endl;
+}
+
 bool ETWstart(ETWProfile& settings)
 {
     ScanJobs jobs;
-    krabs::kernel_trace trace(L"HollowsHunter");
+    auto tracePtr = std::make_unique<krabs::kernel_trace>(ETW_SESSION_NAME);
+    krabs::kernel_trace& trace = *tracePtr;
     g_initTime = time(NULL);
 
     krabs::kernel::process_provider         processProvider;
@@ -422,9 +459,16 @@ bool ETWstart(ETWProfile& settings)
     if (settings.allocation) trace.enable(virtualAllocProvider);
     try {
         std::cout << "Starting listener..." << std::endl;
-        trace.start();
+        trace.start(); // HollowsHunter never stops the session, so it should not return
+        isOk = false;
+        // The session is already gone. The destructor would stop it by the name,
+        // and it could be a new session, that belongs to another instance.
+        tracePtr.release();
+        jobs.drain(); // print the error after the last summary
+        reportSessionStopped();
     }
-    catch (std::runtime_error& err) {
+    catch (const std::exception& err) {
+        jobs.drain(); // print the error after the last summary
         std::cerr << "[ERROR] " << err.what() << std::endl;
         isOk = false;
     }
