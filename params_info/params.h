@@ -462,7 +462,6 @@ public:
         copyVal<IntParam>(PARAM_PTIMES, ps.ptimes);
         copyVal<BoolParam>(PARAM_JSON, ps.json_output);
         copyVal<StringParam>(PARAM_DIR, ps.out_dir);
-
         if (!readNames(PARAM_PNAME, ps.names_list)
             || !readNames(PARAM_PROCESSES_IGNORE, ps.ignored_names_list)) {
             return false;

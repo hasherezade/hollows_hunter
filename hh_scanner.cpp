@@ -55,7 +55,7 @@ namespace files_util {
         size_t buffer_len = sizeof(args.output_dir) - 1; //leave one char for '\0'
         if (new_len > buffer_len) return false;
 
-        memset(args.output_dir, 0, buffer_len);
+        memset(args.output_dir, 0, sizeof(args.output_dir));
         memcpy(args.output_dir, new_dir_cstr, new_len);
         return true;
     }
@@ -138,17 +138,16 @@ bool HHScanner::isScannerCompatibile()
     return true;
 }
 
-void HHScanner::initOutDir(time_t scan_time, pesieve::t_params &pesieve_args)
+bool HHScanner::initOutDir(time_t scan_time)
 {
-    //set unique path
-    if (hh_args.unique_dir) {
-        this->outDir = files_util::make_dir_name(hh_args.out_dir, scan_time);
-        files_util::set_output_dir(pesieve_args, outDir);
+    pesieve::t_params& pesieve_args = hh_args.pesieve_args;
+    if (pesieve_args.out_filter == OUT_NO_DIR) return true;
+    outDir = hh_args.unique_dir ? files_util::make_dir_name(hh_args.out_dir, scan_time) : hh_args.out_dir;
+    if (hh_args.out_dir.empty() || !files_util::set_output_dir(pesieve_args, outDir)) {
+        std::cerr << "Empty or oversized output directory" << std::endl;
+        return false;
     }
-    else {
-        this->outDir = hh_args.out_dir;
-        files_util::set_output_dir(pesieve_args, hh_args.out_dir);
-    }
+    return true;
 }
 
 void HHScanner::printScanRoundStats(size_t found, size_t ignored_count, size_t not_matched_count)
@@ -380,8 +379,7 @@ t_single_scan_status HHScanner::scanNextProcess(DWORD pid, WCHAR* exe_file, HHSc
 HHScanReport* HHScanner::scan()
 {
     const time_t scan_start = time(NULL); //start time of the current scan
-    pesieve::t_params &pesieve_args = this->hh_args.pesieve_args;
-    initOutDir(scan_start, pesieve_args);
+    if (!initOutDir(scan_start)) return nullptr;
 
     HHScanReport *my_report = new HHScanReport(GetTickCount(), scan_start);
     scanProcesses(*my_report);

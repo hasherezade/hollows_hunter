@@ -47,6 +47,8 @@ t_pesieve_res deploy_scan()
     if (g_hh_args.etw_scan)
     {
 #ifdef USE_ETW
+        HHScanner preflight(g_hh_args);
+        if (!preflight.initOutDir(time(nullptr))) return PESIEVE_ERROR;
         const char profileIni[] = "HH_ETWProfile.ini";
         ETWProfile profile;
         if (!profile.initProfile(profileIni)) {
@@ -71,16 +73,15 @@ t_pesieve_res deploy_scan()
         HHScanner hhunter(g_hh_args);
         do {
             HHScanReport *report = hhunter.scan();
-            if (report) {
-                hhunter.summarizeScan(report, g_hh_args.pesieve_args.results_filter);
-                if (report->countReports(pesieve::SHOW_SUSPICIOUS) > 0) {
-                    scan_res = PESIEVE_DETECTED;
-                }
-                else if (!g_hh_args.loop_scanning && (report->enumerationFailed() || !report->countTotal())) {
-                    scan_res = PESIEVE_ERROR;
-                }
-                delete report;
+            if (!report) return PESIEVE_ERROR;
+            hhunter.summarizeScan(report, g_hh_args.pesieve_args.results_filter);
+            if (report->countReports(pesieve::SHOW_SUSPICIOUS) > 0) {
+                scan_res = PESIEVE_DETECTED;
             }
+            else if (!g_hh_args.loop_scanning && (report->enumerationFailed() || !report->countTotal())) {
+                scan_res = PESIEVE_ERROR;
+            }
+            delete report;
             if (!g_hh_args.quiet && !HHScanner::isScannerCompatibile()) {
                 compatibility_alert();
             }

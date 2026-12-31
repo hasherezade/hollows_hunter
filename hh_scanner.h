@@ -29,6 +29,7 @@ public:
 
     HHScanner(t_hh_params& _args, time_t _initTime = 0);
 
+    bool initOutDir(time_t scan_time);
     HHScanReport* scan();
     bool writeToLog(HHScanReport* hh_report);
     void summarizeScan(HHScanReport* hh_report, const pesieve::t_results_filter rfilter);
@@ -39,7 +40,6 @@ protected:
     void printSingleReport(pesieve::t_report& report);
 
     t_single_scan_status scanNextProcess(DWORD pid, WCHAR* image_buf, HHScanReport &report);
-    void initOutDir(time_t scan_time, pesieve::t_params &pesieve_args);
 
     t_hh_params &hh_args;
     std::string outDir;
