@@ -8,11 +8,13 @@
 #include <map>
 #include <algorithm>
 #include <future>
+#include <thread>
 #include <chrono>
 #include <memory>
 #include <mutex>
 
 #include "util/process_util.h"
+#include "util/process_privilege.h"
 #include "term_util.h"
 
 #define EXECUTABLE_FLAGS (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)
@@ -28,6 +30,9 @@ class ScanJobs
         time_t allocation = 0;
         time_t finished = 0;
         std::future<time_t> worker;
+        // Do not use std::async: in MSVC it runs on the system thread pool. The scan leaves its thread
+        // impersonating (debug privilege), and returning so to the pool raises an exception.
+        std::thread thread;
     };
     std::map<DWORD, Job> jobs;
     std::mutex mutex;
@@ -51,6 +56,7 @@ class ScanJobs
                     continue;
                 }
                 job.finished = job.worker.get();
+                job.thread.join();
             }
             if (!recent(now, job.finished) && !recent(now, job.started) && !recent(now, job.allocation)) {
                 it = jobs.erase(it);
@@ -64,21 +70,21 @@ public:
     {
         // The providers have stopped. Drain before main frees the string parameters.
         for (auto& entry : jobs) {
-            if (entry.second.worker.valid()) entry.second.worker.wait();
+            if (entry.second.thread.joinable()) entry.second.thread.join();
         }
     }
 
     void reset(DWORD pid)
     {
-        std::future<time_t> worker;
+        std::thread worker;
         {
             std::lock_guard<std::mutex> lock(mutex);
             auto it = jobs.find(pid);
             if (it == jobs.end()) return;
-            worker = std::move(it->second.worker);
+            worker = std::move(it->second.thread);
             jobs.erase(it);
         }
-        if (worker.valid()) worker.wait();
+        if (worker.joinable()) worker.join();
     }
 
     bool delayedLoad(DWORD pid)
@@ -164,18 +170,31 @@ inline std::wstring getProcessName(const DWORD pid)
 }
 
 
-bool isWatchedPid(const DWORD pid)
+bool isWatchedProcess(const DWORD pid, const std::wstring& name)
 {
     // some of the kernel events are not associated with any process
     if (pid == 0 || pid == DWORD(-1)) return false;
 
-    // get process name:
-    const std::wstring wImgFileName = getProcessName(pid);
-    const t_single_scan_status res = HHScanner::shouldScanProcess(g_hh_args, g_initTime, pid, wImgFileName.c_str());
+    const t_single_scan_status res = HHScanner::shouldScanProcess(g_hh_args, g_initTime, pid, name.c_str());
     if (res == SSCAN_READY) {
         return true;
     }
     return false;
+}
+
+bool isWatchedPid(const DWORD pid)
+{
+    if (pid == 0 || pid == DWORD(-1)) return false;
+    return isWatchedProcess(pid, getProcessName(pid));
+}
+
+std::wstring ansiToWstring(const std::string& str)
+{
+    const int size = MultiByteToWideChar(CP_ACP, 0, str.c_str(), -1, nullptr, 0);
+    if (size <= 1) return L"";
+    std::vector<WCHAR> buf(size, 0);
+    MultiByteToWideChar(CP_ACP, 0, str.c_str(), -1, buf.data(), size);
+    return buf.data();
 }
 
 // The function we want to execute on the new thread.
@@ -209,8 +228,10 @@ void ScanJobs::scan(DWORD pid, bool starting, bool allocation)
     if (job.worker.valid() || recent(now, job.finished)) return;
 
     try {
-        job.worker = std::async(std::launch::async, [pid]() {
+        std::packaged_task<time_t()> task([pid]() {
             try {
+                // the privilege is set per thread
+                hhunter::util::set_debug_privilege();
                 t_hh_params args = g_hh_args;
                 args.pids_list.clear();
                 args.names_list.clear();
@@ -225,6 +246,9 @@ void ScanJobs::scan(DWORD pid, bool starting, bool allocation)
             }
             return time(nullptr);
         });
+        std::future<time_t> result = task.get_future();
+        job.thread = std::thread(std::move(task));
+        job.worker = std::move(result);
     }
     catch (const std::exception& e) {
         jobs.erase(pid);
@@ -281,10 +305,15 @@ bool ETWstart(ETWProfile& settings)
                 std::uint32_t parentPid = parser.parse<std::uint32_t>(L"ParentId");
 
                 const std::uint32_t pid = parser.parse<std::uint32_t>(L"ProcessId");
-                if (isWatchedPid(pid)) {
+                std::wstring name = getProcessName(pid);
+                if (name.empty()) {
+                    // the process may have finished before the event was delivered
+                    name = ansiToWstring(parser.parse<std::string>(L"ImageFileName"));
+                }
+                if (isWatchedProcess(pid, name)) {
                     if (!g_hh_args.quiet) {
                         const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-                        std::cout << std::dec << time(NULL) << " : New Process: " << hh::util::wstring_to_utf8(getProcessName(pid)) << " (" << pid << ") Parent: " << parentPid << std::endl;
+                        std::cout << std::dec << time(NULL) << " : New Process: " << hh::util::wstring_to_utf8(name) << " (" << pid << ") Parent: " << parentPid << std::endl;
                     }
                     jobs.scan(pid, true);
                 }
