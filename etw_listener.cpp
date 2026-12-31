@@ -4,6 +4,9 @@
 #include "hh_scanner.h"
 
 #include <string>
+#include <vector>
+#include <map>
+#include <algorithm>
 #include <thread>
 #include <mutex>
 
@@ -11,18 +14,16 @@
 #include "term_util.h"
 
 #define EXECUTABLE_FLAGS (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)
-#define MAX_PROCESSES 65536
-
 
 // Global var for ETW thread
 
 struct ProceesStat
 {
-    time_t startTime;
-    time_t cooldown;
-    time_t lastScanStart;
-    time_t lastScanEnd;
-    std::thread* thread;
+    time_t startTime = 0;
+    time_t cooldown = 0;
+    time_t lastScanStart = 0;
+    time_t lastScanEnd = 0;
+    std::thread* thread = nullptr;
 
     void init()
     {
@@ -60,7 +61,16 @@ struct ProceesStat
 
 };
 
-ProceesStat procStats[MAX_PROCESSES] = { 0 };
+// PIDs are not limited to 16 bits, so do not use them as indexes of a fixed-size array
+ProceesStat& getProcStat(std::uint32_t pid)
+{
+    static std::map<std::uint32_t, ProceesStat> procStats;
+    static std::mutex procStatsMutex;
+
+    const std::lock_guard<std::mutex> lock(procStatsMutex);
+    return procStats[pid]; // references to the elements of std::map stay valid after inserting others
+}
+
 time_t g_initTime = 0;
 
 // ETW Handler
@@ -74,11 +84,11 @@ time_t g_initTime = 0;
 
 bool isDelayedLoad(std::uint32_t pid)
 {
-    if (!procStats[pid].startTime) true;
+    if (!getProcStat(pid).startTime) return true;
 
     time_t now = 0;
     time(&now);
-    if (now - procStats[pid].startTime > 1) {
+    if (now - getProcStat(pid).startTime > 1) {
         return true;
     }
     return false;
@@ -87,13 +97,13 @@ bool isDelayedLoad(std::uint32_t pid)
 
 bool isCooldown(std::uint32_t pid)
 {
-    if (procStats[pid].cooldown)
+    if (getProcStat(pid).cooldown)
     {
         time_t now = 0;
         time(&now);
 
-        if (now - procStats[pid].cooldown > 1)
-            procStats[pid].resetCooldown();
+        if (now - getProcStat(pid).cooldown > 1)
+            getProcStat(pid).resetCooldown();
         else {
             //std::cout << "Skipping scan for: " << pid << "is in cooldown" << std::endl;
             return false;
@@ -104,9 +114,9 @@ bool isCooldown(std::uint32_t pid)
 
 void updateCooldown(std::uint32_t pid)
 {
-    if (procStats[pid].cooldown)
+    if (getProcStat(pid).cooldown)
     {
-        time(&procStats[pid].cooldown);
+        time(&getProcStat(pid).cooldown);
     }
 }
 
@@ -163,11 +173,12 @@ bool isAllocationExecutable(std::uint32_t pid, LPVOID baseAddress)
 
 inline std::wstring getProcessName(const DWORD pid)
 {
-    WCHAR processName[MAX_PATH] = { 0 };
-    if (!process_util::get_process_path(pid, processName, MAX_PATH * 2)) {
+    const size_t MAX_LONG_PATH = 0x8000;
+    std::vector<WCHAR> processName(MAX_LONG_PATH, 0);
+    if (!process_util::get_process_path(pid, processName.data(), processName.size() - 1)) {
         return L"";
     }
-    std::wstring pName(processName);
+    std::wstring pName(processName.data());
     std::transform(pName.begin(), pName.end(), pName.begin(), tolower);
     std::size_t found = pName.find_last_of(L"/\\");
     if (found == std::wstring::npos || found >= pName.length()) {
@@ -179,6 +190,9 @@ inline std::wstring getProcessName(const DWORD pid)
 
 bool isWatchedPid(const DWORD pid)
 {
+    // some of the kernel events are not associated with any process
+    if (pid == 0 || pid == DWORD(-1)) return false;
+
     // get process name:
     const std::wstring wImgFileName = getProcessName(pid);
     const t_single_scan_status res = HHScanner::shouldScanProcess(g_hh_args, g_initTime, pid, wImgFileName.c_str());
@@ -221,7 +235,7 @@ void runHHinNewThread(t_hh_params args)
     }
     time_t now = 0;
     time(&now);
-    procStats[pid].lastScanEnd = now;
+    getProcStat(pid).lastScanEnd = now;
 }
 
 
@@ -234,8 +248,8 @@ void runHHScan(std::uint32_t pid)
     time(&now);
 
     bool shouldScan = false;
-    if (procStats[pid].lastScanStart == 0 || 
-        (procStats[pid].lastScanEnd != 0 && (now - procStats[pid].lastScanEnd) > 1)) {
+    if (getProcStat(pid).lastScanStart == 0 || 
+        (getProcStat(pid).lastScanEnd != 0 && (now - getProcStat(pid).lastScanEnd) > 1)) {
         shouldScan = true;
     }
     if (!shouldScan) {
@@ -245,8 +259,8 @@ void runHHScan(std::uint32_t pid)
 #endif
         return;
     }
-    procStats[pid].lastScanStart = now;
-    procStats[pid].lastScanEnd = 0;
+    getProcStat(pid).lastScanStart = now;
+    getProcStat(pid).lastScanEnd = 0;
 
     t_hh_params args = g_hh_args;
     // during the current scan use only a single PID
@@ -254,12 +268,12 @@ void runHHScan(std::uint32_t pid)
     args.names_list.clear();
     args.pids_list.insert(pid);
 
-    procStats[pid].cleanupThread();
-    procStats[pid].thread = new std::thread(runHHinNewThread, args);
+    getProcStat(pid).cleanupThread();
+    getProcStat(pid).thread = new std::thread(runHHinNewThread, args);
 #ifdef _DEBUG
     {
         const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
-        std::cout << std::dec << pid << " : Running a new thread: " << procStats[pid].thread->get_id() << std::endl;
+        std::cout << std::dec << pid << " : Running a new thread: " << getProcStat(pid).thread->get_id() << std::endl;
     }
 #endif
 }
@@ -304,7 +318,7 @@ bool ETWstart(ETWProfile& settings)
             if (schema.event_opcode() == OPCODE_STOP) {
                 krabs::parser parser(schema);
                 std::uint32_t pid = parser.parse<std::uint32_t>(L"ProcessId");
-                procStats[pid].cleanupThread();
+                getProcStat(pid).cleanupThread();
             }
             if (schema.event_opcode() == OPCODE_START)
             {
@@ -315,9 +329,9 @@ bool ETWstart(ETWProfile& settings)
                 if (isWatchedName(filename)) {
                     std::uint32_t pid = parser.parse<std::uint32_t>(L"ProcessId");
                     // New process, reset stats
-                    procStats[pid].cleanupThread();
-                    procStats[pid].init();
-                    procStats[pid].setProcessStart();
+                    getProcStat(pid).cleanupThread();
+                    getProcStat(pid).init();
+                    getProcStat(pid).setProcessStart();
                     if (!g_hh_args.quiet) {
                         const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
                         std::cout << std::dec << time(NULL) << " : New Process: " << filename << " (" << pid << ") Parent: " << parentPid << std::endl;
