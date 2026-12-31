@@ -4,6 +4,7 @@
 #include <vector>
 #include <sstream>
 #include <fstream>
+#include <cerrno>
 
 #define WATCH_PROCESS_START "WATCH_PROCESS_START"
 #define WATCH_IMG_LOAD      "WATCH_IMG_LOAD"
@@ -142,27 +143,26 @@ bool ETWProfile::fillSettings(const std::string &line)
     return isFilled;
 }
 
-bool ETWProfile::loadIni(const std::string& filename)
+bool ETWProfile::loadIni(const std::string& filename, bool& missing)
 {
+    missing = false;
+    errno = 0;
     std::ifstream myfile(filename.c_str());
     if (!myfile.is_open()) {
+        missing = (errno == ENOENT);
         return false;
     }
-    const size_t MAX_LINE = 300;
-    char line[MAX_LINE] = { 0 };
     bool filledAny = false;
 
-    while (!myfile.eof()) {
-        myfile.getline(line, MAX_LINE);
-        std::string lineStr = line;
+    std::string lineStr;
+    while (std::getline(myfile, lineStr)) {
         stripComments(lineStr);
 
         if (fillSettings(lineStr)) {
             filledAny = true;
         }
     }
-    myfile.close();
-    return filledAny;
+    return filledAny && myfile.eof() && !myfile.bad();
 }
 
 bool ETWProfile::saveIni(const std::string& filename)
@@ -178,5 +178,5 @@ bool ETWProfile::saveIni(const std::string& filename)
     myfile << WATCH_TCP_IP << DELIM << booleanToStr(this->tcpip) << "\n";
     myfile << WATCH_OBJ_MGR << DELIM << booleanToStr(this->obj_mgr) << "\n";
     myfile.close();
-    return true;
+    return !myfile.fail();
 }

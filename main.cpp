@@ -49,7 +49,10 @@ t_pesieve_res deploy_scan()
 #ifdef USE_ETW
         const char profileIni[] = "HH_ETWProfile.ini";
         ETWProfile profile;
-        profile.initProfile(profileIni);
+        if (!profile.initProfile(profileIni)) {
+            std::cerr << "Cannot read or initialize " << profileIni << std::endl;
+            return PESIEVE_ERROR;
+        }
         if (!profile.isEnabled()) {
             std::cerr << "Cannot start ETW: the profile (\"" << profileIni << "\") is empty\n";
             return PESIEVE_ERROR;

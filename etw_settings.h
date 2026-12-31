@@ -17,15 +17,19 @@ public:
 
     bool initProfile(const std::string& fileName)
     {
-        bool isOk = loadIni(fileName);
-        if (!isOk) {
-            setAll();
-            isOk = saveIni(fileName);
-        }
-        return isOk;
+        bool missing = false;
+        if (loadIni(fileName, missing)) return true;
+        if (!missing) return false;
+        setAll();
+        return saveIni(fileName);
     }
 
-    bool loadIni(const std::string& fileName);
+    bool loadIni(const std::string& fileName)
+    {
+        bool missing = false;
+        return loadIni(fileName, missing);
+    }
+    bool loadIni(const std::string& fileName, bool& missing);
     bool saveIni(const std::string& fileName);
 
     void setAll()
