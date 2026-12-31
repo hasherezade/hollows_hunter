@@ -385,7 +385,8 @@ t_single_scan_status HHScanner::scanNextProcess(DWORD pid, WCHAR* exe_file, HHSc
 HHScanReport* HHScanner::scan()
 {
     const time_t scan_start = time(NULL); //start time of the current scan
-    if (!initOutDir(scan_start)) return nullptr;
+    // In the ETW mode each event may trigger a scan: use one directory for the whole session.
+    if (!initOutDir(hh_args.etw_scan ? this->initTime : scan_start)) return nullptr;
 
     HHScanReport *my_report = new HHScanReport(GetTickCount(), scan_start);
     scanProcesses(*my_report);

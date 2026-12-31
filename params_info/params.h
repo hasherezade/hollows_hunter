@@ -141,7 +141,8 @@ public:
             std::stringstream ss1;
             ss1 << "Make a unique, timestamped directory for the output of each scan.";
             std::stringstream ss2;
-            ss2 << INFO_SPACER << "Prevents overwriting results from previous scans.";
+            ss2 << INFO_SPACER << "Prevents overwriting results from previous scans.\n";
+            ss2 << INFO_SPACER << "In the ETW mode: one directory for the whole session.";
             this->addParam(new BoolParam(PARAM_UNIQUE_DIR, false));
             this->setInfo(PARAM_UNIQUE_DIR, ss1.str(), ss2.str());
         }
