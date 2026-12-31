@@ -94,7 +94,10 @@ int main(int argc, char *argv[])
     if (!uParams.parse(argc, argv)) {
         return PESIEVE_INFO;
     }
-    uParams.fillStruct(g_hh_args);
+    if (!uParams.fillStruct(g_hh_args)) {
+        uParams.freeStruct(g_hh_args);
+        return PESIEVE_ERROR;
+    }
 
     // if scanning of inaccessible pages was requested, auto-enable reflection mode:
     if (g_hh_args.pesieve_args.data == pesieve::PE_DATA_SCAN_INACCESSIBLE || g_hh_args.pesieve_args.data == pesieve::PE_DATA_SCAN_INACCESSIBLE_ONLY) {

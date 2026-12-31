@@ -302,7 +302,15 @@ bool is_arch_ok(const t_process_type& process_arch, const bool is_process_wow64)
 
 t_single_scan_status HHScanner::shouldScanProcess(const hh_params &hh_args, const time_t hh_initTime, const DWORD pid, const WCHAR* exe_file)
 {
-    bool found = false;
+    // Exclusions apply to explicit targets and ETW workers too.
+    if (!hh_args.ignored_names_list.empty() && util::is_searched_name(exe_file, hh_args.ignored_names_list)) {
+        return SSCAN_IGNORED;
+    }
+    if ((!hh_args.names_list.empty() || !hh_args.pids_list.empty())
+        && !util::is_searched_name(exe_file, hh_args.names_list)
+        && !util::is_searched_pid(pid, hh_args.pids_list)) {
+        return SSCAN_NOT_MATCH;
+    }
 
     const bool check_time = (hh_args.ptimes != TIME_UNDEFINED) ? true : false;
     // filter by the time
@@ -315,19 +323,6 @@ t_single_scan_status HHScanner::shouldScanProcess(const hh_params &hh_args, cons
         if (hh_initTime > process_time) {
             time_t time_diff = hh_initTime - process_time;
             if (time_diff > hh_args.ptimes) return SSCAN_NOT_MATCH; // skip process created before the supplied time
-        }
-    }
-    //filter by the names/PIDs
-    if (hh_args.names_list.size() || hh_args.pids_list.size()) {
-        if (!util::is_searched_name(exe_file, hh_args.names_list) && !util::is_searched_pid(pid, hh_args.pids_list)) {
-            //it is not the searched process, so skip it
-            return SSCAN_NOT_MATCH;
-        }
-        found = true;
-    }
-    if (!found && hh_args.ignored_names_list.size()) {
-        if (util::is_searched_name(exe_file, hh_args.ignored_names_list)) {
-            return SSCAN_IGNORED;
         }
     }
     return SSCAN_READY;

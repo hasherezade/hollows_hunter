@@ -147,7 +147,7 @@ public:
         }
         {
             std::stringstream ss1;
-            ss1 << "Do not scan process/es with given name/s.";
+            ss1 << "Exclude these process names even if selected by PID or name.";
             std::stringstream ss2;
             ss2 << INFO_SPACER << "Example: explorer.exe" << PARAM_LIST_SEPARATOR << "conhost.exe";
             this->addParam(new StringListParam(PARAM_PROCESSES_IGNORE, false, PARAM_LIST_SEPARATOR));
@@ -442,7 +442,7 @@ public:
         std::cout << "URL: " << HH_URL << std::endl;
     }
 
-    void fillStruct(t_hh_params& ps)
+    bool fillStruct(t_hh_params& ps)
     {
         fillPEsieveStruct(ps.pesieve_args);
         bool hooks = false;
@@ -454,9 +454,8 @@ public:
         copyVal<BoolParam>(PARAM_SUSPEND, ps.suspend_suspicious);
         copyVal<BoolParam>(PARAM_KILL, ps.kill_suspicious);
         copyVal<EnumParam>(PARAM_ARCH, ps.process_arch);
-#ifdef USE_ETW
+        // Preserve the request even on unsupported builds. Never fall back to a normal scan.
         copyVal<BoolParam>(PARAM_ETW, ps.etw_scan);
-#endif // USE_ETW
         copyVal<BoolParam>(PARAM_LOOP, ps.loop_scanning);
         copyVal<BoolParam>(PARAM_LOG, ps.log);
         copyVal<BoolParam>(PARAM_QUIET, ps.quiet);
@@ -464,26 +463,16 @@ public:
         copyVal<BoolParam>(PARAM_JSON, ps.json_output);
         copyVal<StringParam>(PARAM_DIR, ps.out_dir);
 
-        StringListParam* myParam = dynamic_cast<StringListParam*>(this->getParam(PARAM_PNAME));
-        if (myParam && myParam->isSet()) {
-            std::set<std::string> names_list;
-            myParam->stripToElements(names_list);
-            for (auto itr = names_list.begin(); itr != names_list.end(); itr++) {
-                ps.names_list.insert(to_wstring(*itr));
-            }
-        }
-
-        myParam = dynamic_cast<StringListParam*>(this->getParam(PARAM_PROCESSES_IGNORE));
-        if (myParam && myParam->isSet()) {
-            std::set<std::string> ignored_names_list;
-            myParam->stripToElements(ignored_names_list);
-            for (auto itr = ignored_names_list.begin(); itr != ignored_names_list.end(); itr++) {
-                ps.ignored_names_list.insert(to_wstring(*itr));
-            }
+        if (!readNames(PARAM_PNAME, ps.names_list)
+            || !readNames(PARAM_PROCESSES_IGNORE, ps.ignored_names_list)) {
+            return false;
         }
         IntListParam* myIntParam = dynamic_cast<IntListParam*>(this->getParam(PARAM_PID));
         if (myIntParam && myIntParam->isSet()) {
-            myIntParam->stripToIntElements(ps.pids_list);
+            if (!myIntParam->stripToIntElements(ps.pids_list)) {
+                std::cerr << "Empty PID list" << std::endl;
+                return false;
+            }
         }
 
         ps.pesieve_args.use_cache = false;
@@ -496,6 +485,7 @@ public:
                 ps.pesieve_args.use_cache = true;
             }
         }
+        return true;
     }
 
     void freeStruct(t_hh_params& ps)
@@ -505,6 +495,27 @@ public:
     }
 
 protected:
+
+    bool readNames(const std::string& id, std::set<std::wstring>& dest)
+    {
+        StringListParam* param = dynamic_cast<StringListParam*>(getParam(id));
+        if (!param || !param->isSet()) return true;
+
+        std::set<std::string> names;
+        if (!param->stripToElements(names)) {
+            std::cerr << "Empty process list for /" << id << std::endl;
+            return false;
+        }
+        for (const auto& name : names) {
+            const std::wstring wide = to_wstring(name);
+            if (wide.empty()) {
+                std::cerr << "Invalid process name for /" << id << std::endl;
+                return false;
+            }
+            dest.insert(wide);
+        }
+        return true;
+    }
 
     // Fill PE-sieve params
 
