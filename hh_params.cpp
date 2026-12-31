@@ -2,12 +2,13 @@
 
 void hh_params::init()
 {
-    //reset PE-sieve params:
+    // reset PE-sieve params:
     memset(&pesieve_args, 0, sizeof(pesieve::t_params));
 
-    //reset output path:
+    // fill defaults:
     out_dir = HH_DEFAULT_DIR;
     cache_mode = CACHE_AUTO;
+    pesieve_args.imprec_mode = pesieve::PE_IMPREC_AUTO;
     pesieve_args.quiet = true;
     pesieve_args.no_hooks = true;
     pesieve_args.results_filter = pesieve::SHOW_SUSPICIOUS;
