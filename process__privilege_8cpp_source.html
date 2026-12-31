@@ -181,31 +181,33 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="foldopen" id="foldopen00071" data-start="{" data-end="}">
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno"><a class="line" href="namespacehhunter_1_1util.html#a71c3879cac544c11cb2391e6c030c347">   71</a></span><span class="keywordtype">bool</span> <a class="code hl_function" href="namespacehhunter_1_1util.html#a71c3879cac544c11cb2391e6c030c347">hhunter::util::set_debug_privilege</a>()</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>{</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    HANDLE hToken;</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="keywordflow">if</span> (!OpenThreadToken(GetCurrentThread(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, FALSE, &amp;hToken)) {</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        <span class="keywordflow">if</span> (GetLastError() == ERROR_NO_TOKEN) {</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>            <span class="keywordflow">if</span> (!ImpersonateSelf(SecurityImpersonation)) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>            <span class="keywordflow">if</span>(!OpenThreadToken(GetCurrentThread(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, FALSE, &amp;hToken)){</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>                std::cerr &lt;&lt; <span class="stringliteral">&quot;Error: cannot open the token&quot;</span> &lt;&lt; std::endl;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>                <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>            }</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        }</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    }</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keywordtype">bool</span> is_ok = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="comment">// enable SeDebugPrivilege</span></div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacehhunter_1_1util.html#a0a7f83c9acd615ee401364757a03341e">set_privilege</a>(hToken, SE_DEBUG_NAME, TRUE)) {</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        is_ok = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    }</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    <span class="comment">// close token handle</span></div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    CloseHandle(hToken);</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="keywordflow">return</span> is_ok;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>}</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    HANDLE hToken = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    <span class="keyword">const</span> DWORD access = TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keywordflow">if</span> (!OpenThreadToken(GetCurrentThread(), access, FALSE, &amp;hToken)) {</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="keywordflow">if</span> (GetLastError() != ERROR_NO_TOKEN || !ImpersonateSelf(SecurityImpersonation)) {</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        }</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        <span class="keywordflow">if</span> (!OpenThreadToken(GetCurrentThread(), access, FALSE, &amp;hToken)) {</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>            std::cerr &lt;&lt; <span class="stringliteral">&quot;Error: cannot open the token&quot;</span> &lt;&lt; std::endl;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>            RevertToSelf();</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        }</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    }</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    <span class="keywordtype">bool</span> is_ok = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="comment">// enable SeDebugPrivilege</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keywordflow">if</span> (<a class="code hl_function" href="namespacehhunter_1_1util.html#a0a7f83c9acd615ee401364757a03341e">set_privilege</a>(hToken, SE_DEBUG_NAME, TRUE)) {</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        is_ok = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    }</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="comment">// close token handle</span></div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    CloseHandle(hToken);</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="keywordflow">return</span> is_ok;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>}</div>
 </div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span> </div>
 <div class="ttc" id="anamespacehhunter_1_1util_html_a0a7f83c9acd615ee401364757a03341e"><div class="ttname"><a href="namespacehhunter_1_1util.html#a0a7f83c9acd615ee401364757a03341e">hhunter::util::set_privilege</a></div><div class="ttdeci">BOOL set_privilege(HANDLE hToken, LPCTSTR Privilege, BOOL bEnablePrivilege)</div><div class="ttdef"><b>Definition</b> <a href="#l00011">process_privilege.cpp:11</a></div></div>
 <div class="ttc" id="anamespacehhunter_1_1util_html_a71c3879cac544c11cb2391e6c030c347"><div class="ttname"><a href="namespacehhunter_1_1util.html#a71c3879cac544c11cb2391e6c030c347">hhunter::util::set_debug_privilege</a></div><div class="ttdeci">bool set_debug_privilege()</div><div class="ttdef"><b>Definition</b> <a href="#l00071">process_privilege.cpp:71</a></div></div>
 <div class="ttc" id="anamespacehhunter_html"><div class="ttname"><a href="namespacehhunter.html">hhunter</a></div><div class="ttdef"><b>Definition</b> <a href="#l00005">process_privilege.cpp:5</a></div></div>
-<div class="ttc" id="anamespaceutil_html"><div class="ttname"><a href="namespaceutil.html">util</a></div><div class="ttdef"><b>Definition</b> <a href="etw__settings_8cpp_source.html#l00014">etw_settings.cpp:14</a></div></div>
+<div class="ttc" id="anamespaceutil_html"><div class="ttname"><a href="namespaceutil.html">util</a></div><div class="ttdef"><b>Definition</b> <a href="etw__settings_8cpp_source.html#l00015">etw_settings.cpp:15</a></div></div>
 <div class="ttc" id="aprocess__privilege_8h_html"><div class="ttname"><a href="process__privilege_8h.html">process_privilege.h</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->

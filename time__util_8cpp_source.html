@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keywordflow">if</span> (!mod) <span class="keywordflow">return</span> <a class="code hl_define" href="time__util_8h.html#a0dd0def9d0d1f83eab3aa811bedbc3e4">INVALID_TIME</a>;</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keyword">static</span> <span class="keyword">auto</span> pNtQuerySystemInformation = <span class="keyword">reinterpret_cast&lt;</span>decltype(&amp;NtQuerySystemInformation)<span class="keyword">&gt;</span>(GetProcAddress(mod, <span class="stringliteral">&quot;NtQuerySystemInformation&quot;</span>));</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordflow">if</span> (!pNtQuerySystemInformation)  <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keywordflow">if</span> (!pNtQuerySystemInformation) <span class="keywordflow">return</span> <a class="code hl_define" href="time__util_8h.html#a0dd0def9d0d1f83eab3aa811bedbc3e4">INVALID_TIME</a>;</div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <a class="code hl_struct" href="structutil_1_1_auto_buffer.html">util::AutoBuffer</a> bBuf;</div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>

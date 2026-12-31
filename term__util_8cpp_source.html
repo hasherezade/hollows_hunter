@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        0,</div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        wstr.data(),</div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(wstr.size()),</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        result.data(),</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        &amp;result[0],</div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        size,</div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        <span class="keyword">nullptr</span>,</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        <span class="keyword">nullptr</span>);</div>
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        0,</div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        utf8.data(),</div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(utf8.size()),</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        result.data(),</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        &amp;result[0],</div>
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>        size);</div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span> </div>
 <div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordflow">if</span> (converted == 0) {</div>

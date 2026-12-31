@@ -96,19 +96,43 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#typedef-members">Typedefs</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">process_util Namespace Reference</div></div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a4c43da490c8f04e515b7ecb3df6045fe" id="r_a4c43da490c8f04e515b7ecb3df6045fe"><td class="memItemLeft">typedef std::map&lt; DWORD, std::shared_ptr&lt; void &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a4c43da490c8f04e515b7ecb3df6045fe">ActionTargets</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1550838f32323b66051e0d05a0acdb01" id="r_a1550838f32323b66051e0d05a0acdb01"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a1550838f32323b66051e0d05a0acdb01">is_wow_64</a> (HANDLE process)</td></tr>
-<tr class="memitem:af9bdd83e9c8262ef548737112964d2f9" id="r_af9bdd83e9c8262ef548737112964d2f9"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#af9bdd83e9c8262ef548737112964d2f9">is_wow_64_by_pid</a> (DWORD processID)</td></tr>
+<tr class="memitem:a8b83b3ea506ae19881c7a6dd52e78661" id="r_a8b83b3ea506ae19881c7a6dd52e78661"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a8b83b3ea506ae19881c7a6dd52e78661">is_wow_64</a> (HANDLE process, bool *known=nullptr)</td></tr>
+<tr class="memitem:a48d2e7ea7b7499b4032d9c6e3b673e36" id="r_a48d2e7ea7b7499b4032d9c6e3b673e36"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a48d2e7ea7b7499b4032d9c6e3b673e36">is_wow_64_by_pid</a> (DWORD processID, bool &amp;known)</td></tr>
 <tr class="memitem:a621b5b62e4c16a095a99557c03ffce53" id="r_a621b5b62e4c16a095a99557c03ffce53"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a621b5b62e4c16a095a99557c03ffce53">get_process_path</a> (DWORD processID, WCHAR *szProcessName, size_t processNameSize)</td></tr>
-<tr class="memitem:a9edce70fe41a8ec91d549fb9d71a3b10" id="r_a9edce70fe41a8ec91d549fb9d71a3b10"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#a9edce70fe41a8ec91d549fb9d71a3b10">suspend_suspicious</a> (std::vector&lt; DWORD &gt; &amp;suspicious_pids)</td></tr>
-<tr class="memitem:ad8765675543bcce40dec2c3207d76ce9" id="r_ad8765675543bcce40dec2c3207d76ce9"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#ad8765675543bcce40dec2c3207d76ce9">kill_suspicious</a> (std::vector&lt; DWORD &gt; &amp;suspicious_pids)</td></tr>
+<tr class="memitem:aa1d7d5c7be27f8d3a73da46c4f79a479" id="r_aa1d7d5c7be27f8d3a73da46c4f79a479"><td class="memItemLeft">std::shared_ptr&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa1d7d5c7be27f8d3a73da46c4f79a479">watch_target</a> (DWORD pid, const WCHAR *expectedName)</td></tr>
+<tr class="memitem:aa349ce0ff96181056484365dac8bbcfe" id="r_aa349ce0ff96181056484365dac8bbcfe"><td class="memItemLeft">HANDLE&#160;</td><td class="memItemRight"><a class="el" href="#aa349ce0ff96181056484365dac8bbcfe">verified_target</a> (DWORD pid, HANDLE original, DWORD access)</td></tr>
+<tr class="memitem:aff3aac6b05d937e9a6bb6969e3dcfbd9" id="r_aff3aac6b05d937e9a6bb6969e3dcfbd9"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#aff3aac6b05d937e9a6bb6969e3dcfbd9">suspend_suspicious</a> (const <a class="el" href="#a4c43da490c8f04e515b7ecb3df6045fe">ActionTargets</a> &amp;targets)</td></tr>
+<tr class="memitem:ab2697fcb4b64d9896e4f2df7abc498f9" id="r_ab2697fcb4b64d9896e4f2df7abc498f9"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#ab2697fcb4b64d9896e4f2df7abc498f9">kill_suspicious</a> (const <a class="el" href="#a4c43da490c8f04e515b7ecb3df6045fe">ActionTargets</a> &amp;targets)</td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a4c43da490c8f04e515b7ecb3df6045fe" name="a4c43da490c8f04e515b7ecb3df6045fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c43da490c8f04e515b7ecb3df6045fe">&#9670;&#160;</a></span>ActionTargets</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef std::map&lt;DWORD, std::shared_ptr&lt;void&gt; &gt; <a class="el" href="#a4c43da490c8f04e515b7ecb3df6045fe">process_util::ActionTargets</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00070">70</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a621b5b62e4c16a095a99557c03ffce53" name="a621b5b62e4c16a095a99557c03ffce53"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a621b5b62e4c16a095a99557c03ffce53">&#9670;&#160;</a></span>get_process_path()</h2>
@@ -142,7 +166,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00044">44</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00051">51</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -155,8 +179,8 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="a1550838f32323b66051e0d05a0acdb01" name="a1550838f32323b66051e0d05a0acdb01"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1550838f32323b66051e0d05a0acdb01">&#9670;&#160;</a></span>is_wow_64()</h2>
+<a id="a8b83b3ea506ae19881c7a6dd52e78661" name="a8b83b3ea506ae19881c7a6dd52e78661"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b83b3ea506ae19881c7a6dd52e78661">&#9670;&#160;</a></span>is_wow_64()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -167,8 +191,12 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname">bool process_util::is_wow_64 </td>
           <td>(</td>
-          <td class="paramtype">HANDLE</td>          <td class="paramname"><span class="paramname"><em>process</em></span></td><td>)</td>
+          <td class="paramtype">HANDLE</td>          <td class="paramname"><span class="paramname"><em>process</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">bool *</td>          <td class="paramname"><span class="paramname"><em>known</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -178,12 +206,12 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00010">10</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00014">14</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespaceprocess__util_a1550838f32323b66051e0d05a0acdb01_cgraph.png" border="0" usemap="#anamespaceprocess__util_a1550838f32323b66051e0d05a0acdb01_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespaceprocess__util_a1550838f32323b66051e0d05a0acdb01_cgraph" id="anamespaceprocess__util_a1550838f32323b66051e0d05a0acdb01_cgraph">
+<div class="center"><img src="namespaceprocess__util_a8b83b3ea506ae19881c7a6dd52e78661_cgraph.png" border="0" usemap="#anamespaceprocess__util_a8b83b3ea506ae19881c7a6dd52e78661_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceprocess__util_a8b83b3ea506ae19881c7a6dd52e78661_cgraph" id="anamespaceprocess__util_a8b83b3ea506ae19881c7a6dd52e78661_cgraph">
 <area shape="rect" title=" " alt="" coords="5,29,168,55"/>
 <area shape="poly" title=" " alt="" coords="59,30,53,21,57,11,68,5,87,3,106,5,117,12,114,16,104,10,86,8,70,10,61,15,59,20,63,28"/>
 </map>
@@ -191,8 +219,8 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="af9bdd83e9c8262ef548737112964d2f9" name="af9bdd83e9c8262ef548737112964d2f9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af9bdd83e9c8262ef548737112964d2f9">&#9670;&#160;</a></span>is_wow_64_by_pid()</h2>
+<a id="a48d2e7ea7b7499b4032d9c6e3b673e36" name="a48d2e7ea7b7499b4032d9c6e3b673e36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48d2e7ea7b7499b4032d9c6e3b673e36">&#9670;&#160;</a></span>is_wow_64_by_pid()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -203,8 +231,12 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname">bool process_util::is_wow_64_by_pid </td>
           <td>(</td>
-          <td class="paramtype">DWORD</td>          <td class="paramname"><span class="paramname"><em>processID</em></span></td><td>)</td>
+          <td class="paramtype">DWORD</td>          <td class="paramname"><span class="paramname"><em>processID</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">bool &amp;</td>          <td class="paramname"><span class="paramname"><em>known</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -214,15 +246,15 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00031">31</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00037">37</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespaceprocess__util_af9bdd83e9c8262ef548737112964d2f9_cgraph.png" border="0" usemap="#anamespaceprocess__util_af9bdd83e9c8262ef548737112964d2f9_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespaceprocess__util_af9bdd83e9c8262ef548737112964d2f9_cgraph" id="anamespaceprocess__util_af9bdd83e9c8262ef548737112964d2f9_cgraph">
+<div class="center"><img src="namespaceprocess__util_a48d2e7ea7b7499b4032d9c6e3b673e36_cgraph.png" border="0" usemap="#anamespaceprocess__util_a48d2e7ea7b7499b4032d9c6e3b673e36_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceprocess__util_a48d2e7ea7b7499b4032d9c6e3b673e36_cgraph" id="anamespaceprocess__util_a48d2e7ea7b7499b4032d9c6e3b673e36_cgraph">
 <area shape="rect" title=" " alt="" coords="5,29,147,70"/>
 <area shape="poly" title=" " alt="" coords="38,29,36,19,42,10,56,5,76,3,98,5,111,11,108,16,96,10,76,8,57,10,46,15,41,20,43,28"/>
-<area shape="rect" href="namespaceprocess__util.html#a1550838f32323b66051e0d05a0acdb01" title=" " alt="" coords="195,37,357,62"/>
+<area shape="rect" href="namespaceprocess__util.html#a8b83b3ea506ae19881c7a6dd52e78661" title=" " alt="" coords="195,37,357,62"/>
 <area shape="poly" title=" " alt="" coords="147,47,179,47,179,52,147,52"/>
 <area shape="poly" title=" " alt="" coords="242,38,236,28,240,18,253,12,276,10,300,13,313,20,310,24,299,18,276,15,255,17,244,22,241,28,247,35"/>
 </map>
@@ -230,8 +262,8 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="ad8765675543bcce40dec2c3207d76ce9" name="ad8765675543bcce40dec2c3207d76ce9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad8765675543bcce40dec2c3207d76ce9">&#9670;&#160;</a></span>kill_suspicious()</h2>
+<a id="ab2697fcb4b64d9896e4f2df7abc498f9" name="ab2697fcb4b64d9896e4f2df7abc498f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2697fcb4b64d9896e4f2df7abc498f9">&#9670;&#160;</a></span>kill_suspicious()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -242,7 +274,7 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname">size_t process_util::kill_suspicious </td>
           <td>(</td>
-          <td class="paramtype">std::vector&lt; DWORD &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>suspicious_pids</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a4c43da490c8f04e515b7ecb3df6045fe">ActionTargets</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>targets</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -253,21 +285,24 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00076">76</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00114">114</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespaceprocess__util_ad8765675543bcce40dec2c3207d76ce9_cgraph.png" border="0" usemap="#anamespaceprocess__util_ad8765675543bcce40dec2c3207d76ce9_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespaceprocess__util_ad8765675543bcce40dec2c3207d76ce9_cgraph" id="anamespaceprocess__util_ad8765675543bcce40dec2c3207d76ce9_cgraph">
+<div class="center"><img src="namespaceprocess__util_ab2697fcb4b64d9896e4f2df7abc498f9_cgraph.png" border="0" usemap="#anamespaceprocess__util_ab2697fcb4b64d9896e4f2df7abc498f9_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceprocess__util_ab2697fcb4b64d9896e4f2df7abc498f9_cgraph" id="anamespaceprocess__util_ab2697fcb4b64d9896e4f2df7abc498f9_cgraph">
 <area shape="rect" title=" " alt="" coords="5,29,119,70"/>
-<area shape="poly" title=" " alt="" coords="39,29,38,20,42,11,50,5,62,3,75,5,83,12,79,16,73,10,62,8,52,10,46,14,44,20,45,28"/>
+<area shape="poly" title=" " alt="" coords="29,29,27,19,32,10,44,5,62,3,81,5,92,11,90,16,79,10,62,8,46,10,36,14,32,20,34,28"/>
+<area shape="rect" href="namespaceprocess__util.html#aa349ce0ff96181056484365dac8bbcfe" title=" " alt="" coords="167,29,305,70"/>
+<area shape="poly" title=" " alt="" coords="119,47,151,47,151,52,119,52"/>
+<area shape="poly" title=" " alt="" coords="202,29,201,19,206,10,218,5,236,3,255,5,266,11,264,16,253,10,236,8,220,10,210,14,206,20,208,28"/>
 </map>
 </div>
 
 </div>
 </div>
-<a id="a9edce70fe41a8ec91d549fb9d71a3b10" name="a9edce70fe41a8ec91d549fb9d71a3b10"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9edce70fe41a8ec91d549fb9d71a3b10">&#9670;&#160;</a></span>suspend_suspicious()</h2>
+<a id="aff3aac6b05d937e9a6bb6969e3dcfbd9" name="aff3aac6b05d937e9a6bb6969e3dcfbd9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff3aac6b05d937e9a6bb6969e3dcfbd9">&#9670;&#160;</a></span>suspend_suspicious()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -278,7 +313,7 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname">size_t process_util::suspend_suspicious </td>
           <td>(</td>
-          <td class="paramtype">std::vector&lt; DWORD &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>suspicious_pids</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a4c43da490c8f04e515b7ecb3df6045fe">ActionTargets</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>targets</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -289,17 +324,105 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00063">63</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00098">98</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespaceprocess__util_a9edce70fe41a8ec91d549fb9d71a3b10_cgraph.png" border="0" usemap="#anamespaceprocess__util_a9edce70fe41a8ec91d549fb9d71a3b10_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespaceprocess__util_a9edce70fe41a8ec91d549fb9d71a3b10_cgraph" id="anamespaceprocess__util_a9edce70fe41a8ec91d549fb9d71a3b10_cgraph">
-<area shape="rect" title=" " alt="" coords="5,29,152,70"/>
-<area shape="poly" title=" " alt="" coords="43,29,42,19,47,10,60,5,79,3,99,5,110,11,108,16,97,10,78,8,61,10,51,14,47,20,49,28"/>
-<area shape="rect" href="suspend_8cpp.html#a3c63f252433e6e7532e441ed5cacca9d" title=" " alt="" coords="200,37,323,62"/>
-<area shape="poly" title=" " alt="" coords="152,47,184,47,184,52,152,52"/>
-<area shape="poly" title=" " alt="" coords="230,38,225,28,228,19,241,12,261,10,283,13,295,19,292,24,282,18,261,15,242,17,232,22,230,28,235,35"/>
+<div class="center"><img src="namespaceprocess__util_aff3aac6b05d937e9a6bb6969e3dcfbd9_cgraph.png" border="0" usemap="#anamespaceprocess__util_aff3aac6b05d937e9a6bb6969e3dcfbd9_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceprocess__util_aff3aac6b05d937e9a6bb6969e3dcfbd9_cgraph" id="anamespaceprocess__util_aff3aac6b05d937e9a6bb6969e3dcfbd9_cgraph">
+<area shape="rect" title=" " alt="" coords="5,63,152,104"/>
+<area shape="poly" title=" " alt="" coords="42,63,40,53,46,44,59,39,79,37,99,39,112,45,109,50,98,44,78,42,61,44,50,48,46,54,47,62"/>
+<area shape="rect" href="suspend_8cpp.html#a2fc7a449bbf347442631ce0a74c9127d" title=" " alt="" coords="207,29,330,55"/>
+<area shape="poly" title=" " alt="" coords="151,65,192,56,193,61,152,70"/>
+<area shape="rect" href="namespaceprocess__util.html#aa349ce0ff96181056484365dac8bbcfe" title=" " alt="" coords="200,103,338,144"/>
+<area shape="poly" title=" " alt="" coords="152,96,185,103,184,108,151,101"/>
+<area shape="poly" title=" " alt="" coords="237,30,231,21,234,11,247,5,269,3,292,5,304,12,301,16,290,10,269,8,249,10,238,15,236,20,241,27"/>
+<area shape="poly" title=" " alt="" coords="232,103,231,93,237,84,250,79,269,77,290,79,302,85,300,90,288,84,269,82,251,84,240,88,236,94,238,102"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aa349ce0ff96181056484365dac8bbcfe" name="aa349ce0ff96181056484365dac8bbcfe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa349ce0ff96181056484365dac8bbcfe">&#9670;&#160;</a></span>verified_target()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">HANDLE process_util::verified_target </td>
+          <td>(</td>
+          <td class="paramtype">DWORD</td>          <td class="paramname"><span class="paramname"><em>pid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">HANDLE</td>          <td class="paramname"><span class="paramname"><em>original</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DWORD</td>          <td class="paramname"><span class="paramname"><em>access</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00087">87</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceprocess__util_aa349ce0ff96181056484365dac8bbcfe_cgraph.png" border="0" usemap="#anamespaceprocess__util_aa349ce0ff96181056484365dac8bbcfe_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceprocess__util_aa349ce0ff96181056484365dac8bbcfe_cgraph" id="anamespaceprocess__util_aa349ce0ff96181056484365dac8bbcfe_cgraph">
+<area shape="rect" title=" " alt="" coords="5,29,144,70"/>
+<area shape="poly" title=" " alt="" coords="47,29,46,20,50,11,60,5,75,3,90,5,99,12,96,16,88,10,74,8,62,10,54,14,51,20,53,28"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aa1d7d5c7be27f8d3a73da46c4f79a479" name="aa1d7d5c7be27f8d3a73da46c4f79a479"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1d7d5c7be27f8d3a73da46c4f79a479">&#9670;&#160;</a></span>watch_target()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::shared_ptr&lt; void &gt; process_util::watch_target </td>
+          <td>(</td>
+          <td class="paramtype">DWORD</td>          <td class="paramname"><span class="paramname"><em>pid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const WCHAR *</td>          <td class="paramname"><span class="paramname"><em>expectedName</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="process__util_8h_source.html#l00072">72</a> of file <a class="el" href="process__util_8h_source.html">process_util.h</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceprocess__util_aa1d7d5c7be27f8d3a73da46c4f79a479_cgraph.png" border="0" usemap="#anamespaceprocess__util_aa1d7d5c7be27f8d3a73da46c4f79a479_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceprocess__util_aa1d7d5c7be27f8d3a73da46c4f79a479_cgraph" id="anamespaceprocess__util_aa1d7d5c7be27f8d3a73da46c4f79a479_cgraph">
+<area shape="rect" title=" " alt="" coords="5,29,138,70"/>
+<area shape="poly" title=" " alt="" coords="45,29,44,20,48,11,58,5,72,3,86,5,95,12,92,16,84,10,71,8,59,10,52,14,49,20,51,28"/>
 </map>
 </div>
 

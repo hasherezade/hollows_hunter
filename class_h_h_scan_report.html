@@ -110,6 +110,9 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ad77a79167ffaa20d804ceeec1e19f21c" id="r_ad77a79167ffaa20d804ceeec1e19f21c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad77a79167ffaa20d804ceeec1e19f21c">HHScanReport</a> (DWORD start_tick, time_t start_time)</td></tr>
+<tr class="memitem:a4f9d57d6c30e7040bdd0cb76bc96bef2" id="r_a4f9d57d6c30e7040bdd0cb76bc96bef2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4f9d57d6c30e7040bdd0cb76bc96bef2">enumerationFailed</a> () const</td></tr>
+<tr class="memitem:ac3c037e5c005fe886e085993ca0c2c04" id="r_ac3c037e5c005fe886e085993ca0c2c04"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac3c037e5c005fe886e085993ca0c2c04">incomplete</a> () const</td></tr>
+<tr class="memitem:a7fbdbed76b9678f1b8a503db1ecd0abe" id="r_a7fbdbed76b9678f1b8a503db1ecd0abe"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="#a7fbdbed76b9678f1b8a503db1ecd0abe">status</a> () const</td></tr>
 <tr class="memitem:a15b2afc2c28036efa8e034a2ecf3ff0c" id="r_a15b2afc2c28036efa8e034a2ecf3ff0c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a15b2afc2c28036efa8e034a2ecf3ff0c">setEndTick</a> (DWORD end_tick, time_t end_time)</td></tr>
 <tr class="memitem:ae662be540e84fe79516c5fc79c6d9999" id="r_ae662be540e84fe79516c5fc79c6d9999"><td class="memItemLeft">DWORD&#160;</td><td class="memItemRight"><a class="el" href="#ae662be540e84fe79516c5fc79c6d9999">getScanTime</a> () const</td></tr>
 <tr class="memitem:a003c9bdcd02586fe059ce5cbf9200c94" id="r_a003c9bdcd02586fe059ce5cbf9200c94"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a003c9bdcd02586fe059ce5cbf9200c94">appendReport</a> (pesieve::t_report &amp;scan_report, const std::wstring &amp;img_name)</td></tr>
@@ -127,10 +130,13 @@ Protected Member Functions</h2></td></tr>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:ac7328ab46e540fe06c1ac5969a8230f5" id="r_ac7328ab46e540fe06c1ac5969a8230f5"><td class="memItemLeft">time_t&#160;</td><td class="memItemRight"><a class="el" href="#ac7328ab46e540fe06c1ac5969a8230f5">startTime</a></td></tr>
 <tr class="memitem:a62c3c6749dfecea9cc39315ea6dcf89c" id="r_a62c3c6749dfecea9cc39315ea6dcf89c"><td class="memItemLeft">time_t&#160;</td><td class="memItemRight"><a class="el" href="#a62c3c6749dfecea9cc39315ea6dcf89c">endTime</a></td></tr>
+<tr class="memitem:a21bff065fd79692c47b4988b14e26ad4" id="r_a21bff065fd79692c47b4988b14e26ad4"><td class="memItemLeft">DWORD&#160;</td><td class="memItemRight"><a class="el" href="#a21bff065fd79692c47b4988b14e26ad4">enumerationError</a> = ERROR_SUCCESS</td></tr>
+<tr class="memitem:af2a58b18e1aed1bf76ee5265ae414a07" id="r_af2a58b18e1aed1bf76ee5265ae414a07"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#af2a58b18e1aed1bf76ee5265ae414a07">selectionErrors</a> = 0</td></tr>
 <tr class="memitem:af44464179561d6de2766b6fbf53ad984" id="r_af44464179561d6de2766b6fbf53ad984"><td class="memItemLeft">DWORD&#160;</td><td class="memItemRight"><a class="el" href="#af44464179561d6de2766b6fbf53ad984">startTick</a></td></tr>
 <tr class="memitem:a09ba0d8325b9d9e7a90d904a8121ed66" id="r_a09ba0d8325b9d9e7a90d904a8121ed66"><td class="memItemLeft">DWORD&#160;</td><td class="memItemRight"><a class="el" href="#a09ba0d8325b9d9e7a90d904a8121ed66">endTick</a></td></tr>
 <tr class="memitem:a74077d56483e55918ec3420b528a3994" id="r_a74077d56483e55918ec3420b528a3994"><td class="memItemLeft">std::map&lt; DWORD, pesieve::t_report &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a74077d56483e55918ec3420b528a3994">pidToReport</a></td></tr>
 <tr class="memitem:a08715ebd47278844ca763cfa03951f2b" id="r_a08715ebd47278844ca763cfa03951f2b"><td class="memItemLeft">std::map&lt; DWORD, std::wstring &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a08715ebd47278844ca763cfa03951f2b">pidToName</a></td></tr>
+<tr class="memitem:a25fa217d531a99461d519c8d81f4c5a2" id="r_a25fa217d531a99461d519c8d81f4c5a2"><td class="memItemLeft">std::map&lt; DWORD, std::shared_ptr&lt; void &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a25fa217d531a99461d519c8d81f4c5a2">actionTargets</a></td></tr>
 <tr class="memitem:a8ec4849570e43fbf4a915300becceb92" id="r_a8ec4849570e43fbf4a915300becceb92"><td class="memItemLeft">std::vector&lt; DWORD &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8ec4849570e43fbf4a915300becceb92">suspicious</a></td></tr>
 <tr class="memitem:afd589b693a8bcaae6ac6dea7d77ba57c" id="r_afd589b693a8bcaae6ac6dea7d77ba57c"><td class="memItemLeft">std::vector&lt; DWORD &gt;&#160;</td><td class="memItemRight"><a class="el" href="#afd589b693a8bcaae6ac6dea7d77ba57c">failed</a></td></tr>
 </table><table class="memberdecls">
@@ -140,7 +146,7 @@ Friends</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00012">12</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00013">13</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad77a79167ffaa20d804ceeec1e19f21c" name="ad77a79167ffaa20d804ceeec1e19f21c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad77a79167ffaa20d804ceeec1e19f21c">&#9670;&#160;</a></span>HHScanReport()</h2>
@@ -169,7 +175,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00015">15</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00016">16</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -220,7 +226,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00039">39</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00053">53</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -257,7 +263,34 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00060">60</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00074">74</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+
+</div>
+</div>
+<a id="a4f9d57d6c30e7040bdd0cb76bc96bef2" name="a4f9d57d6c30e7040bdd0cb76bc96bef2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f9d57d6c30e7040bdd0cb76bc96bef2">&#9670;&#160;</a></span>enumerationFailed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HHScanReport::enumerationFailed </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00022">22</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -284,7 +317,44 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00031">31</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00045">45</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+
+</div>
+</div>
+<a id="ac3c037e5c005fe886e085993ca0c2c04" name="ac3c037e5c005fe886e085993ca0c2c04"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac3c037e5c005fe886e085993ca0c2c04">&#9670;&#160;</a></span>incomplete()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HHScanReport::incomplete </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00023">23</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="class_h_h_scan_report_ac3c037e5c005fe886e085993ca0c2c04_cgraph.png" border="0" usemap="#aclass_h_h_scan_report_ac3c037e5c005fe886e085993ca0c2c04_cgraph" loading="lazy" alt=""/></div>
+<map name="aclass_h_h_scan_report_ac3c037e5c005fe886e085993ca0c2c04_cgraph" id="aclass_h_h_scan_report_ac3c037e5c005fe886e085993ca0c2c04_cgraph">
+<area shape="rect" title=" " alt="" coords="5,13,184,38"/>
+<area shape="rect" href="class_h_h_scan_report.html#a4f9d57d6c30e7040bdd0cb76bc96bef2" title=" " alt="" coords="232,5,418,46"/>
+<area shape="poly" title=" " alt="" coords="184,23,216,23,216,28,184,28"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -394,7 +464,49 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00021">21</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00035">35</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+
+</div>
+</div>
+<a id="a7fbdbed76b9678f1b8a503db1ecd0abe" name="a7fbdbed76b9678f1b8a503db1ecd0abe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7fbdbed76b9678f1b8a503db1ecd0abe">&#9670;&#160;</a></span>status()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char * HHScanReport::status </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00025">25</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="class_h_h_scan_report_a7fbdbed76b9678f1b8a503db1ecd0abe_cgraph.png" border="0" usemap="#aclass_h_h_scan_report_a7fbdbed76b9678f1b8a503db1ecd0abe_cgraph" loading="lazy" alt=""/></div>
+<map name="aclass_h_h_scan_report_a7fbdbed76b9678f1b8a503db1ecd0abe_cgraph" id="aclass_h_h_scan_report_a7fbdbed76b9678f1b8a503db1ecd0abe_cgraph">
+<area shape="rect" title=" " alt="" coords="5,56,157,82"/>
+<area shape="rect" href="class_h_h_scan_report.html#aaf721d062c6ce45bd0607895d3cd0749" title=" " alt="" coords="206,5,382,31"/>
+<area shape="poly" title=" " alt="" coords="137,53,221,33,223,38,139,58"/>
+<area shape="rect" href="class_h_h_scan_report.html#a4f9d57d6c30e7040bdd0cb76bc96bef2" title=" " alt="" coords="431,74,617,114"/>
+<area shape="poly" title=" " alt="" coords="157,70,416,85,415,91,157,76"/>
+<area shape="rect" href="class_h_h_scan_report.html#ac3c037e5c005fe886e085993ca0c2c04" title=" " alt="" coords="205,107,383,132"/>
+<area shape="poly" title=" " alt="" coords="139,80,223,100,221,105,137,85"/>
+<area shape="poly" title=" " alt="" coords="383,107,415,103,416,109,383,112"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -431,18 +543,28 @@ Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_h_h_scan_report_af24ea76dfcb38a810be3ddd8d18216bd_cgraph.png" border="0" usemap="#aclass_h_h_scan_report_af24ea76dfcb38a810be3ddd8d18216bd_cgraph" loading="lazy" alt=""/></div>
 <map name="aclass_h_h_scan_report_af24ea76dfcb38a810be3ddd8d18216bd_cgraph" id="aclass_h_h_scan_report_af24ea76dfcb38a810be3ddd8d18216bd_cgraph">
-<area shape="rect" title=" " alt="" coords="5,107,168,132"/>
+<area shape="rect" title=" " alt="" coords="5,181,168,207"/>
 <area shape="rect" href="class_h_h_scan_report.html#a9ab734f7310164884397e86af99d90f6" title=" " alt="" coords="223,5,415,31"/>
-<area shape="poly" title=" " alt="" coords="108,104,156,76,215,48,253,34,254,39,217,53,159,81,111,108"/>
-<area shape="rect" href="class_h_h_scan_report.html#aaf721d062c6ce45bd0607895d3cd0749" title=" " alt="" coords="470,31,646,56"/>
-<area shape="poly" title=" " alt="" coords="152,103,215,92,454,55,455,60,216,97,153,109"/>
-<area shape="rect" href="class_h_h_scan_report.html#ae662be540e84fe79516c5fc79c6d9999" title=" " alt="" coords="223,107,415,132"/>
-<area shape="poly" title=" " alt="" coords="168,117,207,117,207,122,168,122"/>
-<area shape="rect" href="class_h_h_scan_report.html#a832f8ee9a72a851407015301d23f5467" title=" " alt="" coords="216,156,422,182"/>
-<area shape="poly" title=" " alt="" coords="151,130,241,150,239,155,150,136"/>
-<area shape="rect" href="namespaceutil.html#a928be58496639689a6a86142ab7030eb" title=" " alt="" coords="277,205,361,231"/>
-<area shape="poly" title=" " alt="" coords="108,131,156,161,217,192,262,206,261,211,215,197,153,166,105,135"/>
-<area shape="poly" title=" " alt="" coords="416,26,455,30,454,35,415,31"/>
+<area shape="poly" title=" " alt="" coords="94,179,140,117,174,80,214,48,241,34,244,39,217,52,178,84,144,120,98,182"/>
+<area shape="rect" href="class_h_h_scan_report.html#aaf721d062c6ce45bd0607895d3cd0749" title=" " alt="" coords="471,56,647,82"/>
+<area shape="poly" title=" " alt="" coords="98,179,145,134,178,110,215,92,275,74,338,63,399,59,455,58,455,64,399,64,338,69,276,79,217,97,181,115,149,138,101,183"/>
+<area shape="rect" href="class_h_h_scan_report.html#a4f9d57d6c30e7040bdd0cb76bc96bef2" title=" " alt="" coords="696,187,883,228"/>
+<area shape="poly" title=" " alt="" coords="101,205,147,251,180,275,217,293,286,310,357,316,430,313,500,303,568,288,629,269,729,232,731,237,631,274,569,293,501,308,430,318,357,321,285,315,215,298,177,280,144,256,97,209"/>
+<area shape="rect" href="class_h_h_scan_report.html#ae662be540e84fe79516c5fc79c6d9999" title=" " alt="" coords="223,156,415,182"/>
+<area shape="poly" title=" " alt="" coords="168,183,207,178,208,184,168,188"/>
+<area shape="rect" href="class_h_h_scan_report.html#ac3c037e5c005fe886e085993ca0c2c04" title=" " alt="" coords="470,195,648,220"/>
+<area shape="poly" title=" " alt="" coords="168,194,454,202,454,207,168,199"/>
+<area shape="rect" href="class_h_h_scan_report.html#a832f8ee9a72a851407015301d23f5467" title=" " alt="" coords="216,257,422,283"/>
+<area shape="poly" title=" " alt="" coords="127,205,217,236,260,250,259,255,215,241,125,210"/>
+<area shape="rect" href="class_h_h_scan_report.html#a7fbdbed76b9678f1b8a503db1ecd0abe" title=" " alt="" coords="243,107,394,132"/>
+<area shape="poly" title=" " alt="" coords="117,178,215,141,239,134,240,139,217,146,119,183"/>
+<area shape="rect" href="namespaceutil.html#a928be58496639689a6a86142ab7030eb" title=" " alt="" coords="277,359,361,384"/>
+<area shape="poly" title=" " alt="" coords="98,206,144,269,178,306,217,337,263,357,260,362,214,342,174,310,140,272,94,209"/>
+<area shape="poly" title=" " alt="" coords="384,29,480,50,479,55,383,34"/>
+<area shape="poly" title=" " alt="" coords="649,205,681,205,681,210,649,210"/>
+<area shape="poly" title=" " alt="" coords="383,103,479,83,480,88,384,109"/>
+<area shape="poly" title=" " alt="" coords="392,130,682,185,681,190,391,136"/>
+<area shape="poly" title=" " alt="" coords="387,130,423,141,475,162,521,185,519,190,473,167,421,146,385,135"/>
 </map>
 </div>
 
@@ -467,27 +589,37 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8cpp_source.html#l00170">170</a> of file <a class="el" href="hh__report_8cpp_source.html">hh_report.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8cpp_source.html#l00182">182</a> of file <a class="el" href="hh__report_8cpp_source.html">hh_report.cpp</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="class_h_h_scan_report_a362c72fa9b6b529f6482ebd0b7ac943e_cgraph.png" border="0" usemap="#aclass_h_h_scan_report_a362c72fa9b6b529f6482ebd0b7ac943e_cgraph" loading="lazy" alt=""/></div>
 <map name="aclass_h_h_scan_report_a362c72fa9b6b529f6482ebd0b7ac943e_cgraph" id="aclass_h_h_scan_report_a362c72fa9b6b529f6482ebd0b7ac943e_cgraph">
-<area shape="rect" title=" " alt="" coords="5,110,166,135"/>
-<area shape="rect" href="class_h_h_scan_report.html#a9ab734f7310164884397e86af99d90f6" title=" " alt="" coords="466,72,658,98"/>
-<area shape="poly" title=" " alt="" coords="96,107,143,63,176,39,213,21,269,6,315,3,361,9,419,21,476,39,526,62,523,67,474,44,417,27,360,15,315,9,270,12,215,26,179,44,147,67,100,111"/>
-<area shape="rect" href="class_h_h_scan_report.html#ae662be540e84fe79516c5fc79c6d9999" title=" " alt="" coords="220,36,412,62"/>
-<area shape="poly" title=" " alt="" coords="117,107,213,71,237,64,238,69,215,76,119,112"/>
-<area shape="rect" href="hh__report_8cpp.html#aca43a9a1ca6d4871d919d565632f5662" title=" " alt="" coords="263,110,369,135"/>
-<area shape="poly" title=" " alt="" coords="166,120,247,120,247,125,166,125"/>
-<area shape="rect" href="class_h_h_scan_report.html#aec7c8d02d98dda22e0144f766f1e844d" title=" " alt="" coords="214,159,418,185"/>
-<area shape="poly" title=" " alt="" coords="150,133,238,153,237,158,148,139"/>
-<area shape="rect" href="namespaceutil.html#a928be58496639689a6a86142ab7030eb" title=" " alt="" coords="274,208,358,234"/>
-<area shape="poly" title=" " alt="" coords="107,134,154,164,215,195,260,209,258,214,213,200,152,169,104,138"/>
-<area shape="rect" href="class_h_h_scan_report.html#aaf721d062c6ce45bd0607895d3cd0749" title=" " alt="" coords="706,72,883,98"/>
-<area shape="poly" title=" " alt="" coords="659,83,691,83,691,88,659,88"/>
-<area shape="poly" title=" " alt="" coords="278,111,270,101,275,91,290,85,316,83,344,86,358,93,356,97,343,91,316,88,291,90,278,95,275,101,282,108"/>
-<area shape="poly" title=" " alt="" coords="380,156,417,145,520,103,522,108,419,150,382,161"/>
+<area shape="rect" title=" " alt="" coords="5,184,166,210"/>
+<area shape="rect" href="class_h_h_scan_report.html#a9ab734f7310164884397e86af99d90f6" title=" " alt="" coords="466,7,658,33"/>
+<area shape="poly" title=" " alt="" coords="91,183,108,152,134,113,169,74,212,43,271,20,332,8,394,3,451,4,451,9,394,9,333,13,272,26,215,48,173,78,138,117,112,155,95,185"/>
+<area shape="rect" href="class_h_h_scan_report.html#a4f9d57d6c30e7040bdd0cb76bc96bef2" title=" " alt="" coords="706,152,893,192"/>
+<area shape="poly" title=" " alt="" coords="166,199,388,205,523,203,658,195,691,191,691,196,659,200,523,208,388,210,166,204"/>
+<area shape="rect" href="class_h_h_scan_report.html#ae662be540e84fe79516c5fc79c6d9999" title=" " alt="" coords="220,260,412,286"/>
+<area shape="poly" title=" " alt="" coords="125,208,215,239,258,253,256,258,213,244,124,213"/>
+<area shape="rect" href="class_h_h_scan_report.html#ac3c037e5c005fe886e085993ca0c2c04" title=" " alt="" coords="473,159,651,185"/>
+<area shape="poly" title=" " alt="" coords="166,190,457,175,458,180,166,196"/>
+<area shape="rect" href="hh__report_8cpp.html#aca43a9a1ca6d4871d919d565632f5662" title=" " alt="" coords="263,334,369,359"/>
+<area shape="poly" title=" " alt="" coords="103,209,151,250,215,296,269,325,266,329,212,301,148,254,99,213"/>
+<area shape="rect" href="class_h_h_scan_report.html#aec7c8d02d98dda22e0144f766f1e844d" title=" " alt="" coords="214,58,418,83"/>
+<area shape="poly" title=" " alt="" coords="98,182,145,138,178,114,212,94,229,86,231,91,215,98,181,119,149,143,101,186"/>
+<area shape="rect" href="class_h_h_scan_report.html#a7fbdbed76b9678f1b8a503db1ecd0abe" title=" " alt="" coords="240,108,392,134"/>
+<area shape="poly" title=" " alt="" coords="124,181,213,151,256,137,258,142,215,156,125,186"/>
+<area shape="rect" href="namespaceutil.html#a928be58496639689a6a86142ab7030eb" title=" " alt="" coords="274,383,358,409"/>
+<area shape="poly" title=" " alt="" coords="95,210,111,243,137,286,172,332,215,370,236,380,259,387,257,392,234,385,212,374,168,335,133,289,106,245,90,212"/>
+<area shape="rect" href="class_h_h_scan_report.html#aaf721d062c6ce45bd0607895d3cd0749" title=" " alt="" coords="711,32,888,58"/>
+<area shape="poly" title=" " alt="" coords="659,28,696,32,695,37,659,33"/>
+<area shape="poly" title=" " alt="" coords="652,169,691,169,691,175,652,175"/>
+<area shape="poly" title=" " alt="" coords="278,335,270,325,275,315,290,309,316,307,344,310,358,317,356,321,343,315,316,312,291,314,278,319,275,325,282,332"/>
+<area shape="poly" title=" " alt="" coords="381,55,481,34,482,39,382,60"/>
+<area shape="poly" title=" " alt="" coords="391,107,698,58,698,64,392,112"/>
+<area shape="poly" title=" " alt="" coords="392,122,517,130,659,144,691,149,691,154,658,149,517,135,392,127"/>
+<area shape="poly" title=" " alt="" coords="382,132,482,153,481,158,381,137"/>
 </map>
 </div>
 
@@ -514,11 +646,35 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00087">87</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00105">105</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a25fa217d531a99461d519c8d81f4c5a2" name="a25fa217d531a99461d519c8d81f4c5a2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a25fa217d531a99461d519c8d81f4c5a2">&#9670;&#160;</a></span>actionTargets</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;DWORD, std::shared_ptr&lt;void&gt; &gt; HHScanReport::actionTargets</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00102">102</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+
+</div>
+</div>
 <a id="a09ba0d8325b9d9e7a90d904a8121ed66" name="a09ba0d8325b9d9e7a90d904a8121ed66"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a09ba0d8325b9d9e7a90d904a8121ed66">&#9670;&#160;</a></span>endTick</h2>
 
@@ -539,7 +695,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00081">81</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00097">97</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -563,7 +719,31 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00078">78</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00092">92</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+
+</div>
+</div>
+<a id="a21bff065fd79692c47b4988b14e26ad4" name="a21bff065fd79692c47b4988b14e26ad4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21bff065fd79692c47b4988b14e26ad4">&#9670;&#160;</a></span>enumerationError</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">DWORD HHScanReport::enumerationError = ERROR_SUCCESS</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00094">94</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -587,7 +767,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00086">86</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00104">104</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -611,7 +791,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00084">84</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00100">100</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -635,7 +815,31 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00083">83</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00099">99</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+
+</div>
+</div>
+<a id="af2a58b18e1aed1bf76ee5265ae414a07" name="af2a58b18e1aed1bf76ee5265ae414a07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2a58b18e1aed1bf76ee5265ae414a07">&#9670;&#160;</a></span>selectionErrors</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t HHScanReport::selectionErrors = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00095">95</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -659,7 +863,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00080">80</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00096">96</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -683,7 +887,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00077">77</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00091">91</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>
@@ -707,7 +911,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00085">85</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="hh__report_8h_source.html#l00103">103</a> of file <a class="el" href="hh__report_8h_source.html">hh_report.h</a>.</p>
 
 </div>
 </div>

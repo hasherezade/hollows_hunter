@@ -1,0 +1,10 @@
+<map id="HHScanReport::status" name="HHScanReport::status">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,56,157,82"/>
+<area shape="rect" id="Node000002" href="$class_h_h_scan_report.html#aaf721d062c6ce45bd0607895d3cd0749" title=" " alt="" coords="206,5,382,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="137,53,221,33,223,38,139,58"/>
+<area shape="rect" id="Node000003" href="$class_h_h_scan_report.html#a4f9d57d6c30e7040bdd0cb76bc96bef2" title=" " alt="" coords="431,74,617,114"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="157,70,416,85,415,91,157,76"/>
+<area shape="rect" id="Node000004" href="$class_h_h_scan_report.html#ac3c037e5c005fe886e085993ca0c2c04" title=" " alt="" coords="205,107,383,132"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="139,80,223,100,221,105,137,85"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="383,107,415,103,416,109,383,112"/>
+</map>

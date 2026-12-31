@@ -119,11 +119,12 @@ Inheritance diagram for HHParams:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a0f0ccaf07a74a2332bdc15ddf439296b" id="r_a0f0ccaf07a74a2332bdc15ddf439296b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0f0ccaf07a74a2332bdc15ddf439296b">HHParams</a> (const std::string &amp;version)</td></tr>
 <tr class="memitem:ad3c3e5a7250906720808df84f8c9c477" id="r_ad3c3e5a7250906720808df84f8c9c477"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad3c3e5a7250906720808df84f8c9c477">printBanner</a> ()</td></tr>
-<tr class="memitem:ae1bf54e6b2f8dc2e16f0e325d937f96c" id="r_ae1bf54e6b2f8dc2e16f0e325d937f96c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae1bf54e6b2f8dc2e16f0e325d937f96c">fillStruct</a> (<a class="el" href="hh__params_8h.html#a2b2deab5f259454bc3b369632784e89b">t_hh_params</a> &amp;ps)</td></tr>
+<tr class="memitem:a3e48e2f68fad435fb08d847ab44521f3" id="r_a3e48e2f68fad435fb08d847ab44521f3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a3e48e2f68fad435fb08d847ab44521f3">fillStruct</a> (<a class="el" href="hh__params_8h.html#a2b2deab5f259454bc3b369632784e89b">t_hh_params</a> &amp;ps)</td></tr>
 <tr class="memitem:a642bbb19ed482e09f4312409a44e21c5" id="r_a642bbb19ed482e09f4312409a44e21c5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a642bbb19ed482e09f4312409a44e21c5">freeStruct</a> (<a class="el" href="hh__params_8h.html#a2b2deab5f259454bc3b369632784e89b">t_hh_params</a> &amp;ps)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a5e58f0f4dd6bcabb5053baedd373e5a8" id="r_a5e58f0f4dd6bcabb5053baedd373e5a8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5e58f0f4dd6bcabb5053baedd373e5a8">readNames</a> (const std::string &amp;id, std::set&lt; std::wstring &gt; &amp;dest)</td></tr>
 <tr class="memitem:ab0d50bb3e844738f117604e49cb2d73e" id="r_ab0d50bb3e844738f117604e49cb2d73e"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab0d50bb3e844738f117604e49cb2d73e">alloc_strparam</a> (PARAM_STRING &amp;strparam, size_t len)</td></tr>
 <tr class="memitem:a1914d221cdfd7e453885cebcb175e77b" id="r_a1914d221cdfd7e453885cebcb175e77b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1914d221cdfd7e453885cebcb175e77b">free_strparam</a> (pesieve::PARAM_STRING &amp;strparam)</td></tr>
 <tr class="memitem:a4d4a0f5e4334f4789dff7c5290fac4bf" id="r_a4d4a0f5e4334f4789dff7c5290fac4bf"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4d4a0f5e4334f4789dff7c5290fac4bf">fillStringParam</a> (const std::string &amp;paramId, PARAM_STRING &amp;strparam)</td></tr>
@@ -247,7 +248,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00511">511</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00521">521</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
 
 </div>
 </div>
@@ -274,7 +275,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00552">552</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00562">562</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -317,7 +318,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00533">533</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00543">543</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -331,8 +332,8 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="ae1bf54e6b2f8dc2e16f0e325d937f96c" name="ae1bf54e6b2f8dc2e16f0e325d937f96c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae1bf54e6b2f8dc2e16f0e325d937f96c">&#9670;&#160;</a></span>fillStruct()</h2>
+<a id="a3e48e2f68fad435fb08d847ab44521f3" name="a3e48e2f68fad435fb08d847ab44521f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e48e2f68fad435fb08d847ab44521f3">&#9670;&#160;</a></span>fillStruct()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -341,7 +342,7 @@ Here is the call graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void HHParams::fillStruct </td>
+          <td class="memname">bool HHParams::fillStruct </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="hh__params_8h.html#a2b2deab5f259454bc3b369632784e89b">t_hh_params</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ps</em></span></td><td>)</td>
           <td></td>
@@ -358,20 +359,22 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="class_h_h_params_ae1bf54e6b2f8dc2e16f0e325d937f96c_cgraph.png" border="0" usemap="#aclass_h_h_params_ae1bf54e6b2f8dc2e16f0e325d937f96c_cgraph" loading="lazy" alt=""/></div>
-<map name="aclass_h_h_params_ae1bf54e6b2f8dc2e16f0e325d937f96c_cgraph" id="aclass_h_h_params_ae1bf54e6b2f8dc2e16f0e325d937f96c_cgraph">
+<div class="center"><img src="class_h_h_params_a3e48e2f68fad435fb08d847ab44521f3_cgraph.png" border="0" usemap="#aclass_h_h_params_a3e48e2f68fad435fb08d847ab44521f3_cgraph" loading="lazy" alt=""/></div>
+<map name="aclass_h_h_params_a3e48e2f68fad435fb08d847ab44521f3_cgraph" id="aclass_h_h_params_a3e48e2f68fad435fb08d847ab44521f3_cgraph">
 <area shape="rect" title=" " alt="" coords="5,43,145,68"/>
-<area shape="rect" href="class_h_h_params.html#af9c459d9b85e95a45920eef39bc4ba63" title=" " alt="" coords="193,5,380,31"/>
-<area shape="poly" title=" " alt="" coords="145,41,194,32,195,37,146,46"/>
-<area shape="rect" href="params_8h.html#a8dfe1d2f278f04bac408098114cc58d8" title=" " alt="" coords="246,79,327,104"/>
-<area shape="poly" title=" " alt="" coords="146,65,231,79,230,85,145,70"/>
+<area shape="rect" href="class_h_h_params.html#af9c459d9b85e95a45920eef39bc4ba63" title=" " alt="" coords="193,12,380,38"/>
+<area shape="poly" title=" " alt="" coords="145,43,178,38,179,43,146,48"/>
+<area shape="rect" href="class_h_h_params.html#a5e58f0f4dd6bcabb5053baedd373e5a8" title=" " alt="" coords="207,67,366,92"/>
+<area shape="poly" title=" " alt="" coords="146,61,191,66,191,71,145,66"/>
 <area shape="rect" href="class_h_h_params.html#a4d4a0f5e4334f4789dff7c5290fac4bf" title=" " alt="" coords="428,5,604,31"/>
-<area shape="poly" title=" " alt="" coords="380,16,413,16,413,21,380,21"/>
+<area shape="poly" title=" " alt="" coords="380,19,412,19,413,24,380,25"/>
 <area shape="rect" href="class_h_h_params.html#ab0d50bb3e844738f117604e49cb2d73e" title=" " alt="" coords="652,5,830,31"/>
 <area shape="poly" title=" " alt="" coords="605,16,637,16,637,21,605,21"/>
-<area shape="poly" title=" " alt="" coords="251,80,244,70,248,60,263,54,286,52,312,55,325,62,323,66,311,60,286,57,264,59,252,64,249,69,255,77"/>
-<area shape="rect" href="namespacehh_1_1util.html#a492d09bf73605d02381580eb771b0e0e" title=" " alt="" coords="440,79,593,104"/>
-<area shape="poly" title=" " alt="" coords="327,89,424,89,424,94,327,94"/>
+<area shape="rect" href="params_8h.html#a8dfe1d2f278f04bac408098114cc58d8" title=" " alt="" coords="476,79,557,104"/>
+<area shape="poly" title=" " alt="" coords="367,81,460,86,460,91,366,86"/>
+<area shape="poly" title=" " alt="" coords="479,80,471,70,476,60,491,54,516,52,544,55,558,62,555,66,542,60,516,57,492,59,480,64,477,69,483,77"/>
+<area shape="rect" href="namespacehh_1_1util.html#a492d09bf73605d02381580eb771b0e0e" title=" " alt="" coords="664,79,818,104"/>
+<area shape="poly" title=" " alt="" coords="557,89,649,89,649,94,557,94"/>
 </map>
 </div>
 
@@ -400,7 +403,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00524">524</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00534">534</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
 
 </div>
 </div>
@@ -427,7 +430,7 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00501">501</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00490">490</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -482,6 +485,50 @@ Here is the call graph for this function:</div>
 <area shape="rect" href="params_8h.html#a26eb7bcb930d268f4e18105473fd17fc" title=" " alt="" coords="396,145,499,170"/>
 <area shape="poly" title=" " alt="" coords="325,155,380,155,380,160,325,160"/>
 <area shape="poly" title=" " alt="" coords="419,146,413,136,416,127,428,120,448,118,468,121,479,127,477,132,467,126,448,123,430,125,420,130,418,136,423,143"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a5e58f0f4dd6bcabb5053baedd373e5a8" name="a5e58f0f4dd6bcabb5053baedd373e5a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e58f0f4dd6bcabb5053baedd373e5a8">&#9670;&#160;</a></span>readNames()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HHParams::readNames </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::set&lt; std::wstring &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>dest</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="params_8h_source.html#l00498">498</a> of file <a class="el" href="params_8h_source.html">params.h</a>.</p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="class_h_h_params_a5e58f0f4dd6bcabb5053baedd373e5a8_cgraph.png" border="0" usemap="#aclass_h_h_params_a5e58f0f4dd6bcabb5053baedd373e5a8_cgraph" loading="lazy" alt=""/></div>
+<map name="aclass_h_h_params_a5e58f0f4dd6bcabb5053baedd373e5a8_cgraph" id="aclass_h_h_params_a5e58f0f4dd6bcabb5053baedd373e5a8_cgraph">
+<area shape="rect" title=" " alt="" coords="5,29,165,55"/>
+<area shape="rect" href="params_8h.html#a8dfe1d2f278f04bac408098114cc58d8" title=" " alt="" coords="213,29,294,55"/>
+<area shape="poly" title=" " alt="" coords="165,40,197,40,197,45,165,45"/>
+<area shape="poly" title=" " alt="" coords="225,30,220,21,223,11,235,5,253,3,273,5,284,12,281,16,272,10,253,8,236,10,227,15,225,20,230,28"/>
+<area shape="rect" href="namespacehh_1_1util.html#a492d09bf73605d02381580eb771b0e0e" title=" " alt="" coords="342,29,495,55"/>
+<area shape="poly" title=" " alt="" coords="294,40,326,40,326,45,294,45"/>
 </map>
 </div>
 
