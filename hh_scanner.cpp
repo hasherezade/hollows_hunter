@@ -193,6 +193,7 @@ void HHScanner::scanProcesses(HHScanReport &my_report)
         my_report.enumerationError = GetLastError();
         return;
     }
+    GetSystemTimeAsFileTime(&this->snapshotTime);
 
     PROCESSENTRY32 pe32 = { 0 };
     pe32.dwSize = sizeof(PROCESSENTRY32);
@@ -355,7 +356,7 @@ t_single_scan_status HHScanner::scanNextProcess(DWORD pid, WCHAR* exe_file, HHSc
 
     std::shared_ptr<void> original;
     if (hh_args.suspend_suspicious || hh_args.kill_suspicious) {
-        original = process_util::watch_target(pid, exe_file);
+        original = process_util::watch_target(pid, exe_file, this->snapshotTime);
     }
     pesieve::t_report report = PESieve_scan(&pesieve_args);
     if (report.suspicious && (hh_args.suspend_suspicious || hh_args.kill_suspicious)) {
