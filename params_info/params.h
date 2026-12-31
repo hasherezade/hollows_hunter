@@ -310,7 +310,10 @@ public:
         }
 
         this->addParam(new BoolParam(PARAM_SYMBOLS, false));
-        this->setInfo(PARAM_SYMBOLS, "Autodownload symbols for scanned modules.");
+        this->setInfo(PARAM_SYMBOLS, "Autodownload symbols for scanned modules.",
+            std::string(INFO_SPACER) + "Requires a symbol server to be set in the environment variable: _NT_SYMBOL_PATH,\n"
+            + INFO_SPACER + "and dbghelp.dll, symsrv.dll from the Windows SDK in the directory of HollowsHunter."
+        );
 
         this->addParam(new StringParam(PARAM_PATTERN, false));
         this->setInfo(PARAM_PATTERN, "Set additional shellcode patterns (file in the SIG format).");
