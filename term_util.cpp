@@ -66,7 +66,7 @@ std::string hh::util::wstring_to_utf8(const std::wstring& wstr)
         0,
         wstr.data(),
         static_cast<int>(wstr.size()),
-        result.data(),
+        &result[0],
         size,
         nullptr,
         nullptr);
@@ -106,7 +106,7 @@ std::wstring hh::util::utf8_to_wstring(const std::string& utf8)
         0,
         utf8.data(),
         static_cast<int>(utf8.size()),
-        result.data(),
+        &result[0],
         size);
 
     if (converted == 0) {
