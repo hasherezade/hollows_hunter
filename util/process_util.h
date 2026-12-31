@@ -11,8 +11,9 @@
 
 namespace process_util {
 
-    inline bool is_wow_64(HANDLE process)
+    inline bool is_wow_64(HANDLE process, bool* known = nullptr)
     {
+        if (known) *known = false;
         HMODULE kernel32 = GetModuleHandleA("kernel32");
         if (!kernel32) return false; // should not happen
 
@@ -28,18 +29,20 @@ namespace process_util {
         if (!is_process_wow64(process, &isCurrWow64)) {
             return false;
         }
+        if (known) *known = true;
         return isCurrWow64 ? true : false;
     }
 
 
-    inline bool is_wow_64_by_pid(DWORD processID)
+    inline bool is_wow_64_by_pid(DWORD processID, bool& known)
     {
+        known = false;
         HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, processID);
         if (!hProcess) {
             hProcess = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processID);
             if (!hProcess) return false;
         }
-        const bool is_wow = is_wow_64(hProcess);
+        const bool is_wow = is_wow_64(hProcess, &known);
         CloseHandle(hProcess);
         return is_wow;
     }

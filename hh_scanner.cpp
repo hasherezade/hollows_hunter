@@ -323,13 +323,21 @@ t_single_scan_status HHScanner::shouldScanProcess(const hh_params &hh_args, cons
 
 t_single_scan_status HHScanner::scanNextProcess(DWORD pid, WCHAR* exe_file, HHScanReport &my_report)
 {
-    const bool is_process_wow64 = process_util::is_wow_64_by_pid(pid);
-    if (!is_arch_ok(hh_args.process_arch, is_process_wow64)) {
-        return SSCAN_IGNORED;
-    }
-    t_single_scan_status res = HHScanner::shouldScanProcess(hh_args, this->initTime, pid, exe_file);
+    const t_single_scan_status res = HHScanner::shouldScanProcess(hh_args, this->initTime, pid, exe_file);
     if (res != SSCAN_READY) {
         return res;
+    }
+    bool known = false;
+    const bool is_process_wow64 = process_util::is_wow_64_by_pid(pid, known);
+    if (hh_args.process_arch != PROCESS_ALL) {
+#ifndef _WIN64
+        bool hostKnown = false;
+        const bool wow = process_util::is_wow_64(GetCurrentProcess(), &hostKnown);
+        if (!hostKnown) return SSCAN_ERROR0;
+        if (!wow) known = true; // on native x86 all targets are 32-bit
+#endif
+        if (!known) return SSCAN_ERROR0;
+        if (!is_arch_ok(hh_args.process_arch, is_process_wow64)) return SSCAN_IGNORED;
     }
     if (!hh_args.quiet) {
         const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
