@@ -43,7 +43,7 @@ protected:
 
     t_hh_params &hh_args;
     std::string outDir;
-    FILETIME snapshotTime = { 0 }; // when the list of the processes was retrieved
+    FILETIME snapshotTime = { 0 }; // just before the list of the processes was retrieved
 
     // time when HollowsHunter was initialized
     time_t initTime;

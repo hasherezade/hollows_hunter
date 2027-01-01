@@ -193,12 +193,13 @@ void HHScanner::scanProcesses(HHScanReport &my_report)
     size_t ignored_count = 0;
     size_t filtered_count = 0;
 
+    // Must be retrieved before the snapshot: a process started later may not be the one from the list.
+    GetSystemTimeAsFileTime(&this->snapshotTime);
     HANDLE hProcessSnapShot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (hProcessSnapShot == INVALID_HANDLE_VALUE) {
         my_report.enumerationError = GetLastError();
         return;
     }
-    GetSystemTimeAsFileTime(&this->snapshotTime);
 
     PROCESSENTRY32 pe32 = { 0 };
     pe32.dwSize = sizeof(PROCESSENTRY32);

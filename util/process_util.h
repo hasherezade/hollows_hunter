@@ -69,23 +69,35 @@ namespace process_util {
 
     typedef std::map<DWORD, std::shared_ptr<void>> ActionTargets;
 
-    // The process matches the entry in the snapshot if it was started before the snapshot was taken.
-    inline bool is_started_before(HANDLE process, const FILETIME& snapshotTime)
+    typedef enum {
+        PROCESS_AGE_UNKNOWN = 0,
+        PROCESS_OLDER,  // started before the given time
+        PROCESS_NEWER   // started after the given time
+    } t_process_age;
+
+    inline t_process_age get_process_age(HANDLE process, const FILETIME& referenceTime)
     {
         FILETIME created = { 0 }, exited = { 0 }, kernel = { 0 }, user = { 0 };
-        if (!GetProcessTimes(process, &created, &exited, &kernel, &user)) return false;
-        return CompareFileTime(&created, &snapshotTime) <= 0;
+        if (!GetProcessTimes(process, &created, &exited, &kernel, &user)) return PROCESS_AGE_UNKNOWN;
+        const LONG res = CompareFileTime(&created, &referenceTime);
+        if (res == 0) return PROCESS_AGE_UNKNOWN; // the same tick of the clock: the order is not known
+        return (res < 0) ? PROCESS_OLDER : PROCESS_NEWER;
     }
 
+    // snapshotTime: retrieved before the snapshot was taken
     inline std::shared_ptr<void> watch_target(DWORD pid, const WCHAR* expectedName, const FILETIME& snapshotTime)
     {
         HANDLE handle = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
         if (!handle) return {};
         std::shared_ptr<void> original(handle, CloseHandle);
-        // Do not rely on the name alone: the path of a running process changes if its file was renamed,
-        // and may be unavailable if the file was deleted.
-        if (is_started_before(handle, snapshotTime)) return original;
+        // Older than the snapshot: it must be the process from the snapshot. Do not check the name: the path
+        // of a running process changes if its file was renamed, and may be unavailable if it was deleted.
+        // Newer: it may be a replacement that reused the PID, even if the name is the same.
+        const t_process_age age = get_process_age(handle, snapshotTime);
+        if (age == PROCESS_OLDER) return original;
+        if (age == PROCESS_NEWER) return {};
 
+        // the age is not known: compare the names
         std::vector<WCHAR> path(32768);
         DWORD len = static_cast<DWORD>(path.size());
         if (!QueryFullProcessImageNameW(handle, 0, path.data(), &len)) return {};
