@@ -345,7 +345,10 @@ bool ETWstart(ETWProfile& settings)
                 std::wstring name = getProcessName(pid);
                 if (name.empty()) {
                     // the process may have finished before the event was delivered
-                    name = ansiToWstring(parser.parse<std::string>(L"ImageFileName"));
+                    std::string imageName;
+                    if (parser.try_parse<std::string>(L"ImageFileName", imageName)) {
+                        name = ansiToWstring(imageName);
+                    }
                 }
                 if (isWatchedProcess(pid, name)) {
                     if (!g_hh_args.quiet) {
