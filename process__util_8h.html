@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   <div class="summary">
 <a href="#namespaces">Namespaces</a> &#124;
 <a href="#typedef-members">Typedefs</a> &#124;
+<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">process_util.h File Reference</div></div>
 </div><!--header-->
@@ -125,12 +126,19 @@ Namespaces</h2></td></tr>
 Typedefs</h2></td></tr>
 <tr class="memitem:a4c43da490c8f04e515b7ecb3df6045fe" id="r_a4c43da490c8f04e515b7ecb3df6045fe"><td class="memItemLeft">typedef std::map&lt; DWORD, std::shared_ptr&lt; void &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#a4c43da490c8f04e515b7ecb3df6045fe">process_util::ActionTargets</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a2a40f65921999b7035fd153e9d9fc30a" id="r_a2a40f65921999b7035fd153e9d9fc30a"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#a2a40f65921999b7035fd153e9d9fc30a">process_util::t_process_age</a> { <a class="el" href="namespaceprocess__util.html#a2a40f65921999b7035fd153e9d9fc30aad40fd0e89c54a97622a2ff8497e33679">process_util::PROCESS_AGE_UNKNOWN</a> = 0
+, <a class="el" href="namespaceprocess__util.html#a2a40f65921999b7035fd153e9d9fc30aa6002987316ea4b824f276afe4a7c403c">process_util::PROCESS_OLDER</a>
+, <a class="el" href="namespaceprocess__util.html#a2a40f65921999b7035fd153e9d9fc30aa7a3c01cd11729b031d43aaa1052ea047">process_util::PROCESS_NEWER</a>
+ }</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a8b83b3ea506ae19881c7a6dd52e78661" id="r_a8b83b3ea506ae19881c7a6dd52e78661"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#a8b83b3ea506ae19881c7a6dd52e78661">process_util::is_wow_64</a> (HANDLE process, bool *known=nullptr)</td></tr>
 <tr class="memitem:a48d2e7ea7b7499b4032d9c6e3b673e36" id="r_a48d2e7ea7b7499b4032d9c6e3b673e36"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#a48d2e7ea7b7499b4032d9c6e3b673e36">process_util::is_wow_64_by_pid</a> (DWORD processID, bool &amp;known)</td></tr>
 <tr class="memitem:a621b5b62e4c16a095a99557c03ffce53" id="r_a621b5b62e4c16a095a99557c03ffce53"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#a621b5b62e4c16a095a99557c03ffce53">process_util::get_process_path</a> (DWORD processID, WCHAR *szProcessName, size_t processNameSize)</td></tr>
-<tr class="memitem:a20ca0373e8457b5225ca1ac2d1b13009" id="r_a20ca0373e8457b5225ca1ac2d1b13009"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#a20ca0373e8457b5225ca1ac2d1b13009">process_util::is_started_before</a> (HANDLE process, const FILETIME &amp;snapshotTime)</td></tr>
+<tr class="memitem:a9d491f0a7a11d003d547ccd84a69dc0e" id="r_a9d491f0a7a11d003d547ccd84a69dc0e"><td class="memItemLeft"><a class="el" href="namespaceprocess__util.html#a2a40f65921999b7035fd153e9d9fc30a">t_process_age</a>&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#a9d491f0a7a11d003d547ccd84a69dc0e">process_util::get_process_age</a> (HANDLE process, const FILETIME &amp;referenceTime)</td></tr>
 <tr class="memitem:a95e02af101d170a3f8d37d2653887c9d" id="r_a95e02af101d170a3f8d37d2653887c9d"><td class="memItemLeft">std::shared_ptr&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#a95e02af101d170a3f8d37d2653887c9d">process_util::watch_target</a> (DWORD pid, const WCHAR *expectedName, const FILETIME &amp;snapshotTime)</td></tr>
 <tr class="memitem:aa349ce0ff96181056484365dac8bbcfe" id="r_aa349ce0ff96181056484365dac8bbcfe"><td class="memItemLeft">HANDLE&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#aa349ce0ff96181056484365dac8bbcfe">process_util::verified_target</a> (DWORD pid, HANDLE original, DWORD access)</td></tr>
 <tr class="memitem:aff3aac6b05d937e9a6bb6969e3dcfbd9" id="r_aff3aac6b05d937e9a6bb6969e3dcfbd9"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="namespaceprocess__util.html#aff3aac6b05d937e9a6bb6969e3dcfbd9">process_util::suspend_suspicious</a> (const <a class="el" href="namespaceprocess__util.html#a4c43da490c8f04e515b7ecb3df6045fe">ActionTargets</a> &amp;targets)</td></tr>
