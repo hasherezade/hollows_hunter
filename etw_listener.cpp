@@ -108,7 +108,8 @@ public:
         return it == jobs.end() || !recent(time(nullptr), it->second.allocation);
     }
 
-    void scan(DWORD pid, bool starting = false, bool allocation = false);
+    // eventName: name of the process from the event, used only if it cannot be retrieved from the process
+    void scan(DWORD pid, bool starting = false, bool allocation = false, const std::wstring& eventName = L"");
 };
 
 bool isAllocationExecutable(std::uint32_t pid, LPVOID baseAddress)
@@ -222,7 +223,25 @@ static void runHHinNewThread(t_hh_params args)
     }
 }
 
-void ScanJobs::scan(DWORD pid, bool starting, bool allocation)
+// Opens the process, and checks if it is the one that should be scanned. As long as the handle is open,
+// the PID cannot be reused, so the selected process will not be replaced by another before the scan ends.
+// Returns false if the process should not be scanned.
+static bool holdWatchedProcess(DWORD pid, const std::wstring& eventName, std::shared_ptr<void>& holder)
+{
+    HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (process) {
+        holder.reset(process, CloseHandle);
+        if (WaitForSingleObject(process, 0) == WAIT_OBJECT_0) return false; // already finished
+    }
+    else if (GetLastError() == ERROR_INVALID_PARAMETER) {
+        return false; // does not exist
+    }
+    // in case of other errors (i.e. access denied) let the scanner report it
+    const std::wstring name = getProcessName(pid);
+    return isWatchedProcess(pid, name.empty() ? eventName : name);
+}
+
+void ScanJobs::scan(DWORD pid, bool starting, bool allocation, const std::wstring& eventName)
 {
     if (!pid || pid == DWORD(-1)) return;
     if (starting) reset(pid);
@@ -234,8 +253,11 @@ void ScanJobs::scan(DWORD pid, bool starting, bool allocation)
     if (allocation) job.allocation = now;
     if (job.worker.valid() || recent(now, job.finished)) return;
 
+    std::shared_ptr<void> holder;
+    if (!holdWatchedProcess(pid, eventName, holder)) return;
+
     try {
-        std::packaged_task<time_t()> task([pid]() {
+        std::packaged_task<time_t()> task([pid, holder]() mutable {
             try {
                 // the privilege is set per thread
                 hhunter::util::set_debug_privilege();
@@ -251,6 +273,7 @@ void ScanJobs::scan(DWORD pid, bool starting, bool allocation)
             catch (...) {
                 std::cerr << "ETW scan failed for PID " << pid << std::endl;
             }
+            holder.reset();
             return time(nullptr);
         });
         std::future<time_t> result = task.get_future();
@@ -355,7 +378,7 @@ bool ETWstart(ETWProfile& settings)
                         const std::lock_guard<std::mutex> stdOutLock(g_stdOutMutex);
                         std::cout << std::dec << time(NULL) << " : New Process: " << hh::util::wstring_to_utf8(name) << " (" << pid << ") Parent: " << parentPid << std::endl;
                     }
-                    jobs.scan(pid, true);
+                    jobs.scan(pid, true, false, name);
                 }
 
                 if (isWatchedPid(parentPid)) {
